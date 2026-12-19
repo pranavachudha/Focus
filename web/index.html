@@ -36,6 +36,7 @@ nav button.on{color:var(--acc)}
 #rbg{stroke:var(--ring)}
 #rfg{stroke:var(--acc);transition:stroke-dashoffset .3s linear,stroke .3s}
 .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#time.long{font-size:clamp(36px,12.5vw,54px)}
 #time{font-size:clamp(46px,16vw,68px);font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:1px}
 #phase{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:1.4px}
 .dots{display:flex;gap:7px;justify-content:center;margin:2px 0 12px}
@@ -96,6 +97,7 @@ dialog .f input,dialog .f select{color:var(--ink);font-size:16px}
 @keyframes fl{from{filter:brightness(1)}to{filter:brightness(1.35)}}
 #saver{position:fixed;inset:0;z-index:40;background:#000;color:#9aa;display:none;flex-direction:column;align-items:center;justify-content:center}
 #saver .t{font-size:clamp(70px,24vw,170px);font-weight:200;font-variant-numeric:tabular-nums;color:#cfe}
+#saver .t.long{font-size:clamp(48px,17vw,130px)}
 #saver .p{letter-spacing:3px;text-transform:uppercase;font-size:14px;opacity:.7}
 #saver small{position:absolute;bottom:30px;opacity:.4}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:60}
@@ -165,12 +167,12 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
 
 <section id="v-set">
   <div class="card"><h3>Timer (minutes)</h3>
-    <div class="set"><label>Focus</label><input type="number" id="s_work" min="1" max="180"></div>
-    <div class="set"><label>Short break</label><input type="number" id="s_short" min="1" max="60"></div>
-    <div class="set"><label>Long break</label><input type="number" id="s_long" min="1" max="120"></div>
-    <div class="set"><label>Focus sessions before long break</label><input type="number" id="s_rounds" min="1" max="12"></div>
+    <div class="set"><label>Focus<small>1–120 min</small></label><input type="number" id="s_work" min="1" max="120" inputmode="numeric"></div>
+    <div class="set"><label>Short break<small>1–30 min</small></label><input type="number" id="s_short" min="1" max="30" inputmode="numeric"></div>
+    <div class="set"><label>Long break<small>1–60 min</small></label><input type="number" id="s_long" min="1" max="60" inputmode="numeric"></div>
+    <div class="set"><label>Focus sessions before long break<small>1–8 sessions</small></label><input type="number" id="s_rounds" min="1" max="8" inputmode="numeric"></div>
     <div class="set"><label>Auto-start next session<small>Breaks and focus start on their own</small></label><input type="checkbox" id="s_autoStart"></div>
-    <div class="set"><label>Daily goal (minutes)</label><input type="number" id="s_dailyGoal" min="0" max="1000"></div>
+    <div class="set"><label>Daily goal<small>0–600 min (0 = no goal)</small></label><input type="number" id="s_dailyGoal" min="0" max="600" inputmode="numeric"></div>
   </div>
   <div class="card"><h3>Alerts</h3>
     <div class="set"><label>Sound</label><select id="s_sound"><option value="bell">Bell</option><option value="chime">Chime</option><option value="digital">Digital</option><option value="soft">Soft</option><option value="custom">Custom file</option><option value="none">Silent</option></select></div>
@@ -183,6 +185,7 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
   </div>
   <div class="card"><h3>Appearance</h3>
     <div class="set"><label>Theme</label><select id="s_theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+    <div class="set"><label>Color the whole app<small>Backgrounds and cards follow the palette</small></label><input type="checkbox" id="s_tintApp"></div>
     <div class="set col"><label>Color palette</label><div class="pal" id="pal"></div></div>
     <div id="customBox" style="display:none">
       <div class="set"><label>Hue</label><input type="range" class="hue" id="c_hue" min="0" max="360"></div>
@@ -212,7 +215,7 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
 <dialog id="dlg">
   <h2 id="dlgT">Add session</h2>
   <div class="f">Start time<input type="datetime-local" id="d_start"></div>
-  <div class="f">Minutes<input type="number" id="d_min" min="1" max="1440"></div>
+  <div class="f">Minutes<input type="number" id="d_min" min="1" max="600" inputmode="numeric"></div>
   <div class="f">Label<select id="d_label"></select></div>
   <div class="act"><button class="pill" id="d_save">Save</button><button class="pill dng" id="d_del">Delete</button><button class="pill" id="d_cancel">Cancel</button></div>
 </dialog>
@@ -228,8 +231,10 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,10);
 const KEY='focusloop.v1';
 const A=window.Android||null;
+const LIMITS={work:[1,120],short:[1,30],long:[1,60],rounds:[1,8],dailyGoal:[0,600]};
+const MAX_SESSION_MIN=180;
 const DEF={
-  settings:{work:25,short:5,long:15,rounds:4,autoStart:false,sound:'bell',volume:.8,vibrate:true,flash:true,keepAwake:true,theme:'auto',customSound:null,customName:'',dailyGoal:120,palette:'sage',customHue:150,customSat:35},
+  settings:{work:25,short:5,long:15,rounds:4,autoStart:false,sound:'bell',volume:.8,vibrate:true,flash:true,keepAwake:true,theme:'auto',customSound:null,customName:'',dailyGoal:120,palette:'sage',customHue:150,customSat:35,tintApp:true},
   labels:[{id:'l1',name:'Work',color:'#5f9482'},{id:'l2',name:'Study',color:'#6d8fc0'},{id:'l3',name:'Reading',color:'#cf9a55'}],
   sessions:[],
   timer:{phase:'work',round:1,running:false,endAt:0,remaining:25*60000},
@@ -242,10 +247,18 @@ function load(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');
     if(d){Object.assign(m.settings,d.settings||{});if(Array.isArray(d.labels)&&d.labels.length)m.labels=d.labels;if(Array.isArray(d.sessions))m.sessions=d.sessions;Object.assign(m.timer,d.timer||{});if(d.label)m.label=d.label}
   }catch(e){}
+  clampAll(m);
   const OLD={'#0f766e':'#5f9482','#2563eb':'#6d8fc0','#d97706':'#cf9a55'};
   m.labels.forEach(l=>{if(OLD[l.color])l.color=OLD[l.color]});
   if(!m.labels.some(l=>l.id===m.label))m.label=m.labels[0].id;
   return m;
+}
+function clampAll(m){
+  const st=m.settings;
+  Object.keys(LIMITS).forEach(k=>{let v=parseInt(st[k],10);const a=LIMITS[k][0],b=LIMITS[k][1];if(isNaN(v))v=DEF.settings[k];st[k]=Math.min(b,Math.max(a,v))});
+  const t=m.timer,full=(st[t.phase]||st.work)*60000;
+  if(t.round>st.rounds||t.round<1)t.round=1;
+  if(!t.running){t.extra=0;t.remaining=t.remaining>0?Math.min(t.remaining,full):full}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Storage is full – export a backup')}}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
@@ -376,8 +389,10 @@ $('#rfg').style.strokeDasharray=CIRC;
 const ICON_PLAY='<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>';
 const ICON_PAUSE='<svg viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" /></svg>';
 function paintTime(){
-  const l=left(),s=Math.ceil(l/1000),txt=pad(Math.floor(s/60))+':'+pad(s%60);
+  const l=left(),s=Math.ceil(l/1000),h=Math.floor(s/3600),
+    txt=h?h+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60):pad(Math.floor(s/60))+':'+pad(s%60);
   $('#time').textContent=txt;$('#saverT').textContent=txt;
+  $('#time').classList.toggle('long',h>0);$('#saverT').classList.toggle('long',h>0);
   const p=1-l/sessionTotal();
   $('#rfg').style.strokeDashoffset=CIRC*(1-Math.min(1,Math.max(0,p)));
   document.title=(S.timer.running?txt+' · ':'')+'Focus';
@@ -400,7 +415,7 @@ $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.label=b
 $('#bGo').onclick=()=>S.timer.running?pause():start();
 $('#bStop').onclick=stop;
 $('#bSkip').onclick=skip;
-$('#bPlus').onclick=()=>{const t=S.timer;t.extra=(t.extra||0)+60000;if(t.running)t.endAt+=60000;else t.remaining+=60000;if(t.running)schedule();save();paintTime()};
+$('#bPlus').onclick=()=>{const t=S.timer;if(sessionTotal()>=MAX_SESSION_MIN*60000){toast('Maximum session length is '+MAX_SESSION_MIN+' min');return}t.extra=(t.extra||0)+60000;if(t.running)t.endAt+=60000;else t.remaining+=60000;if(t.running)schedule();save();paintTime()};
 $('#bSaver').onclick=()=>{$('#saver').style.display='flex';if(A&&A.keepScreenOn)A.keepScreenOn(true);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{wl=wl||w})}catch(e){}};
 $('#saver').onclick=()=>{$('#saver').style.display='none';wake()};
 
@@ -472,7 +487,7 @@ $('#histList').onclick=e=>{const it=e.target.closest('.item');if(it)openDlg(S.se
 $('#d_cancel').onclick=()=>$('#dlg').close();
 $('#d_save').onclick=()=>{
   const st=new Date($('#d_start').value).getTime(),m=parseInt($('#d_min').value,10);
-  if(!st||!m||m<1){toast('Enter a valid start time and minutes');return}
+  if(!st||!m||m<1||m>600){toast('Enter a start time and 1–600 minutes');return}
   if(editing){editing.start=st;editing.minutes=m;editing.label=$('#d_label').value;save()}
   else addSession(st,m,$('#d_label').value);
   $('#dlg').close();renderHist();render();toast('Saved');
@@ -487,6 +502,8 @@ function applyTheme(){
   const c=palColors(dark);
   r.style.setProperty('--acc',c[0]);r.style.setProperty('--acc2',c[1]);
   r.style.setProperty('--on',lum(c[0])>.2?'#0e1a15':'#ffffff');
+  const sf=surf(S.settings.palette,dark);
+  ['bg','card','line','ink','mut'].forEach(n=>r.style.setProperty('--'+n,sf[n]));
   const bg=getComputedStyle(r).getPropertyValue('--bg').trim();
   document.querySelector('meta[name=theme-color]').content=bg;
   try{if(A&&A.setBars)A.setBars(bg,!dark)}catch(e){}
@@ -495,21 +512,34 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefer
 function fillSettings(){
   NUM.forEach(k=>$('#s_'+k).value=S.settings[k]);
   BOOL.forEach(k=>$('#s_'+k).checked=S.settings[k]);
+  $('#s_tintApp').checked=S.settings.tintApp;
   $('#s_sound').value=S.settings.sound;$('#s_volume').value=S.settings.volume;$('#s_theme').value=S.settings.theme;
   $('#customName').textContent=S.settings.customName||'None chosen';
   $('#customRow').style.display=S.settings.sound==='custom'?'':'none';
   renderPal();
   renderLabels();
 }
-NUM.forEach(k=>$('#s_'+k).onchange=e=>{
-  let v=parseInt(e.target.value,10);const min=k==='dailyGoal'?0:1;
-  if(isNaN(v)||v<min)v=DEF.settings[k];
-  S.settings[k]=v;e.target.value=v;
-  if(!S.timer.running&&(k===S.timer.phase||k==='rounds')){S.timer.extra=0;S.timer.remaining=dur(S.timer.phase)}
-  if(S.timer.round>S.settings.rounds)S.timer.round=1;
-  save();render();
+NUM.forEach(k=>{
+  const el=$('#s_'+k),lo=LIMITS[k][0],hi=LIMITS[k][1];
+  el.min=lo;el.max=hi;
+  // can't type past the maximum, or more than 3 digits
+  el.oninput=()=>{
+    if(el.value.length>3)el.value=el.value.slice(0,3);
+    const v=parseInt(el.value,10);if(!isNaN(v)&&v>hi){el.value=hi;toast('Maximum is '+hi)}
+  };
+  el.onchange=()=>{
+    let v=parseInt(el.value,10);
+    if(isNaN(v))v=DEF.settings[k];
+    const c=Math.min(hi,Math.max(lo,v));
+    if(c!==v)toast('Allowed range is '+lo+'–'+hi);
+    S.settings[k]=c;el.value=c;
+    if(!S.timer.running&&(k===S.timer.phase||k==='rounds')){S.timer.extra=0;S.timer.remaining=dur(S.timer.phase)}
+    if(S.timer.round>S.settings.rounds)S.timer.round=1;
+    save();render();
+  };
 });
 BOOL.forEach(k=>$('#s_'+k).onchange=e=>{S.settings[k]=e.target.checked;save();wake()});
+$('#s_tintApp').onchange=e=>{S.settings.tintApp=e.target.checked;save();applyTheme();renderPal();render()};
 $('#s_sound').onchange=e=>{S.settings.sound=e.target.value;$('#customRow').style.display=e.target.value==='custom'?'':'none';save()};
 $('#s_volume').oninput=e=>{S.settings.volume=parseFloat(e.target.value);save()};
 $('#s_theme').onchange=e=>{S.settings.theme=e.target.value;save();applyTheme()};
@@ -541,13 +571,27 @@ $('#bNL').onclick=()=>{
 
 /* ---------- palettes ---------- */
 const PALS={
-  sage:{n:'Sage',l:['#4f8068','#86b3a0'],d:['#86b8a2','#5f8f7b']},
-  ocean:{n:'Ocean',l:['#4a79a8','#86a9cc'],d:['#8db4dc','#5a85b3']},
-  lavender:{n:'Lavender',l:['#7467a8','#a79bd0'],d:['#aea3dc','#8478bb']},
-  blush:{n:'Blush',l:['#b3586f','#d89aab'],d:['#e3a0b2','#bf6a80']},
-  sand:{n:'Sand',l:['#a8742f','#d3a867'],d:['#e2b56e','#b98640']},
-  slate:{n:'Slate',l:['#55616b','#8b97a1'],d:['#a8b4be','#7b8791']}
+  sage:{n:'Sage',l:['#4f8068','#86b3a0'],d:['#86b8a2','#5f8f7b'],h:150,k:1},
+  ocean:{n:'Ocean',l:['#4a79a8','#86a9cc'],d:['#8db4dc','#5a85b3'],h:212,k:1},
+  lavender:{n:'Lavender',l:['#7467a8','#a79bd0'],d:['#aea3dc','#8478bb'],h:255,k:1},
+  blush:{n:'Blush',l:['#b3586f','#d89aab'],d:['#e3a0b2','#bf6a80'],h:345,k:1},
+  sand:{n:'Sand',l:['#a8742f','#d3a867'],d:['#e2b56e','#b98640'],h:36,k:1},
+  slate:{n:'Slate',l:['#55616b','#8b97a1'],d:['#a8b4be','#7b8791'],h:210,k:.35}
 };
+const SAGE_SURF={
+  l:{bg:'#f6f4ef',card:'#fffdfa',line:'#e6e2d9',ink:'#27302b',mut:'#6d7a73'},
+  d:{bg:'#131917',card:'#1b2320',line:'#2a3531',ink:'#e8eee9',mut:'#93a39b'}
+};
+/* Background, card, line and text colors for a palette. force=true ignores the "color the whole app" switch (used for swatch previews). */
+function surf(id,dark,force){
+  const st=S.settings;
+  if(id==='sage'||(!st.tintApp&&!force))return dark?SAGE_SURF.d:SAGE_SURF.l;
+  const h=id==='custom'?st.customHue:(PALS[id]||PALS.sage).h;
+  const k=id==='custom'?Math.min(1.3,st.customSat/35):(PALS[id]||PALS.sage).k;
+  return dark
+    ?{bg:hsl2hex(h,16*k,8),card:hsl2hex(h,14*k,12),line:hsl2hex(h,11*k,20),ink:hsl2hex(h,22*k,93),mut:hsl2hex(h,9*k,64)}
+    :{bg:hsl2hex(h,24*k,95),card:hsl2hex(h,38*k,99),line:hsl2hex(h,18*k,87),ink:hsl2hex(h,28*k,15),mut:hsl2hex(h,10*k,44)};
+}
 function hsl2hex(h,s,l){
   s/=100;l/=100;
   const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
@@ -565,7 +609,7 @@ function palColors(dark){
 }
 function renderPal(){
   const cur=S.settings.palette;
-  $('#pal').innerHTML=Object.entries(PALS).map(([id,p])=>'<div class="swi"><button class="sw'+(cur===id?' on':'')+'" data-p="'+id+'" aria-label="'+p.n+'" style="background:linear-gradient(135deg,'+p.l[0]+' 50%,'+p.l[1]+' 50%)"></button><div class="swn">'+p.n+'</div></div>').join('')+
+  $('#pal').innerHTML=Object.entries(PALS).map(([id,p])=>'<div class="swi"><button class="sw'+(cur===id?' on':'')+'" data-p="'+id+'" aria-label="'+p.n+'" style="background:linear-gradient(135deg,'+p.l[0]+' 50%,'+surf(id,false,true).bg+' 50%)"></button><div class="swn">'+p.n+'</div></div>').join('')+
     '<div class="swi"><button class="sw'+(cur==='custom'?' on':'')+'" data-p="custom" aria-label="Custom" style="background:conic-gradient(#d9777f,#d9b46a,#8fbf7f,#6fb5b5,#7f8fd9,#b97fd9,#d9777f)"></button><div class="swn">Custom</div></div>';
   $('#customBox').style.display=cur==='custom'?'':'none';
   $('#c_hue').value=S.settings.customHue;$('#c_sat').value=S.settings.customSat;

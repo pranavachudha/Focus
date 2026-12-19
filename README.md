@@ -31,7 +31,7 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 
 **Timer**
 - Focus, short break and long break phases with a progress ring
-- Adjustable lengths and a configurable number of focus sessions before a long break
+- Adjustable lengths (focus up to 120 min, short break up to 30, long break up to 60) and 1 to 8 focus sessions before a long break; inputs are clamped so the layout never breaks
 - Auto-start the next session, skip a phase, add a minute, or reset
 - Stopping early offers to save the time you already focused
 - Accurate even when the app is in the background, because the timer is based on timestamps rather than ticks
@@ -56,7 +56,7 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 **Comfort and control**
 - Dark screensaver mode with a large clock, and keep-screen-on while a session runs
 - Light, dark or system theme
-- Six soft color palettes (Sage, Ocean, Lavender, Blush, Sand, Slate) plus a custom hue picker; the status bar follows the theme
+- Six soft color palettes (Sage, Ocean, Lavender, Blush, Sand, Slate) plus a custom hue picker. The palette recolors the whole app (backgrounds, cards and text), and a switch keeps the neutral background if you prefer; the status bar follows the theme
 - Export and import your data as a JSON backup (merges without duplicating sessions)
 - Works fully offline
 
