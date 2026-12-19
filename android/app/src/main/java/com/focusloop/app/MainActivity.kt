@@ -1,0 +1,154 @@
+package com.focusloop.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.FileProvider
+import androidx.webkit.WebViewAssetLoader
+import java.io.File
+
+class MainActivity : AppCompatActivity() {
+
+    companion object {
+        @Volatile
+        var inForeground = false
+        private const val HOST = "appassets.androidplatform.net"
+    }
+
+    private lateinit var web: WebView
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+
+    private val chooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val uris = if (r.resultCode == RESULT_OK && r.data != null)
+            WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data) else null
+        fileCallback?.onReceiveValue(uris)
+        fileCallback = null
+    }
+
+    private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Alarm.ensureChannel(this)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+
+        val loader = WebViewAssetLoader.Builder()
+            .setDomain(HOST)
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
+        web = WebView(this)
+        setContentView(web)
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            mediaPlaybackRequiresUserGesture = false
+        }
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                loader.shouldInterceptRequest(request.url)
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                if (request.url.host == HOST) return false
+                try { startActivity(Intent(Intent.ACTION_VIEW, request.url)) } catch (_: Exception) { }
+                return true
+            }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                view: WebView,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams
+            ): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                return try {
+                    chooser.launch(params.createIntent())
+                    true
+                } catch (e: Exception) {
+                    fileCallback = null
+                    false
+                }
+            }
+        }
+        web.addJavascriptInterface(Bridge(), "Android")
+        if (savedInstanceState == null) web.loadUrl("https://$HOST/assets/index.html")
+        else web.restoreState(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        inForeground = true
+        web.onResume()
+        NotificationManagerCompat.from(this).cancel(Alarm.NOTIF_ID)
+    }
+
+    override fun onPause() {
+        inForeground = false
+        super.onPause()
+    }
+
+    /** Functions the web app can call as window.Android.* */
+    inner class Bridge {
+        @JavascriptInterface
+        fun schedule(endAt: Double, title: String, text: String) {
+            Alarm.schedule(this@MainActivity, endAt.toLong(), title, text)
+        }
+
+        @JavascriptInterface
+        fun cancel() {
+            Alarm.cancel(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun keepScreenOn(on: Boolean) {
+            runOnUiThread {
+                if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
+
+        @JavascriptInterface
+        fun share(name: String, json: String) {
+            runOnUiThread {
+                try {
+                    val dir = File(cacheDir, "backups").apply { mkdirs() }
+                    val file = File(dir, name.replace(Regex("[^A-Za-z0-9._-]"), "_"))
+                    file.writeText(json)
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", file)
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(send, "Save backup"))
+                } catch (_: Exception) { }
+            }
+        }
+    }
+}
