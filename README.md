@@ -1,37 +1,133 @@
+<div align="center">
+
+<img src="web/icon-192.png" width="96" alt="Focus app icon">
+
 # Focus
 
-A Pomodoro timer for Android. All "pro" style features are unlocked.
+**A clean, private Pomodoro timer for Android, with labels, statistics, backups and custom alerts.**
+
+[![Build APK](https://github.com/pranavachudha/Focus/actions/workflows/build-apk.yml/badge.svg)](https://github.com/pranavachudha/Focus/actions/workflows/build-apk.yml)
+![Platform](https://img.shields.io/badge/platform-Android%208.0%2B-3ddc84)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+</div>
+
+<p align="center">
+  <img src="docs/screenshots/timer.png" width="22%" alt="Timer">
+  <img src="docs/screenshots/stats.png" width="22%" alt="Statistics">
+  <img src="docs/screenshots/history.png" width="22%" alt="History">
+  <img src="docs/screenshots/settings.png" width="22%" alt="Settings">
+</p>
+
+## Why Focus?
+
+The Pomodoro technique is simple: work in short, focused sprints and rest between them. Focus keeps the app just as simple. There are no accounts, no ads, no subscriptions and no internet permission. Everything is stored on your phone, and every feature is available from the start.
 
 ## Features
-- Focus / short break / long break timer (all durations and the long-break interval are adjustable)
-- Auto-start next session, +1 min, skip, reset (offers to save partial sessions)
-- Unlimited colored labels (add, rename, recolor, delete)
-- Statistics: today / 7 days / 30 days / all time, daily average, streak, 7-day chart, per-label breakdown, daily goal
-- History with manual add, edit and delete of sessions
-- Alerts: 4 built-in tones or your own audio file, volume, vibration, full-screen visual flash
-- Screensaver mode (dark full-screen clock) and keep-screen-on
-- Backup export and import (JSON), light/dark/system theme
-- Works offline, data stays on the device
 
-## Get the APK (no Android Studio needed)
-1. Create a free account at github.com and make a new empty repository.
-2. Upload everything in this folder to it (drag and drop in the browser works; keep the `.github` folder).
-3. Open the repository's **Actions** tab, choose **Build APK**, click **Run workflow**.
-4. After about 5 minutes, open the finished run and download the **Focus-apk** artifact (a zip containing `app-release.apk`).
-5. Copy the APK to your phone, open it and allow "Install unknown apps" when asked.
+**Timer**
+- Focus, short break and long break phases with a progress ring
+- Adjustable lengths and a configurable number of focus sessions before a long break
+- Auto-start the next session, skip a phase, add a minute, or reset
+- Stopping early offers to save the time you already focused
+- Accurate even when the app is in the background, because the timer is based on timestamps rather than ticks
 
-## Build locally instead
-Open the `android` folder in Android Studio and press Run, or run `gradle assembleRelease` there
-(needs JDK 17 and the Android SDK).
+**Labels**
+- Unlimited colored labels (Work, Study, Reading, or anything else)
+- Rename, recolor and delete labels at any time
 
-## Use it without an APK
-Host the `web` folder on any static host (GitHub Pages, Netlify) and open it in Chrome on your phone, then
-"Add to Home screen". Note: the web version cannot ring while the phone is locked; the APK can.
+**Statistics and history**
+- Today, 7 days, 30 days and all-time views
+- Focused time, session count, daily average and current streak
+- 7-day bar chart and a per-label breakdown
+- Daily goal shown on the timer screen
+- Full history grouped by day, with manual add, edit and delete of sessions
 
-## Layout
-- `web/` the whole app (HTML/CSS/JS)
-- `android/` thin Android shell: WebView, background alarm notification, file sharing for backups
-- `.github/workflows/build-apk.yml` cloud build
+**Alerts**
+- Four built-in tones, or pick your own audio file
+- Volume control, vibration, and a full-screen visual alert
+- A background notification rings at the right moment even when the screen is off or the phone is idle
+
+**Comfort and control**
+- Dark screensaver mode with a large clock, and keep-screen-on while a session runs
+- Light, dark or system theme
+- Export and import your data as a JSON backup (merges without duplicating sessions)
+- Works fully offline
+
+## Install
+
+### Download a build
+
+1. Open the repository's **Actions** tab, then the latest successful **Build APK** run.
+2. Download the **Focus-apk** artifact and unzip it to get `app-release.apk`.
+3. Copy the APK to your phone and open it. Allow "Install unknown apps" for your file manager or browser when Android asks.
+4. On first launch, allow notifications so the timer can alert you when the screen is off.
+
+> The APK is signed with a debug key so it installs directly. Updating later works as long as you install builds from the same source; if Android refuses an update, uninstall first (export a backup beforehand).
+
+### Build it yourself
+
+You need JDK 17 and the Android SDK (or just open the `android` folder in Android Studio and press Run).
+
+```bash
+cd android
+gradle assembleRelease
+# APK: android/app/build/outputs/apk/release/app-release.apk
+```
+
+Or let GitHub do it: fork the repository, enable Actions, and run the **Build APK** workflow.
+
+### Try it in a browser
+
+The whole interface is a web app in the `web` folder. Serve it with any static host and open it in Chrome; on Android you can use **Add to Home screen** to install it as a PWA. The web version cannot sound an alarm while the phone is locked, which is why the Android app exists.
+
+```bash
+cd web
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+## How it works
+
+Focus is a thin native Android shell around a self-contained web app.
+
+| Part | What it does |
+| --- | --- |
+| `web/` | The entire UI and logic: timer engine, stats, history, settings, backup. Plain HTML, CSS and JavaScript with no dependencies. Data lives in `localStorage`. |
+| `android/` | A Kotlin `WebView` host that loads the web app from bundled assets and exposes a small bridge: schedule or cancel an alarm, keep the screen on, and share a backup file. |
+| `AlarmReceiver` | Uses `AlarmManager.setAlarmClock`, which fires on time even in Doze mode without any special permission, and posts the end-of-session notification. |
+| `.github/workflows/` | Builds the APK in the cloud on every push. |
+
+Because the timer stores an absolute end time, it stays correct if the app is paused, killed or the phone restarts, and it catches up the moment you return.
+
+## Project structure
+
+```
+Focus/
+├── web/                     the app (index.html, manifest, service worker, icons)
+├── android/                 Android Studio / Gradle project
+│   └── app/src/main/
+│       ├── java/com/focusloop/app/   MainActivity.kt, AlarmReceiver.kt
+│       └── res/                      icons, theme, file provider paths
+├── docs/screenshots/        images used in this README
+└── .github/workflows/       Build APK workflow
+```
+
+## Data and privacy
+
+- No account, no analytics, no tracking, no network requests
+- All sessions, labels and settings are stored locally on your device
+- Backups are plain JSON files that you control
+
+## Roadmap ideas
+
+- Home-screen widget and quick-settings tile
+- Per-label goals and weekly reports
+- CSV export
+- Choose a system ringtone for the background notification
+
+Contributions and suggestions are welcome. Open an issue or a pull request.
 
 ## License
-MIT, see `LICENSE`. Replace `[YOUR NAME]` in that file with your name before publishing.
+
+Released under the [MIT License](LICENSE).

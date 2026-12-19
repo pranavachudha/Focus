@@ -375,7 +375,7 @@ function renderStats(){
   // 7-day chart
   const days=[];for(let i=6;i>=0;i--){const d=sod(Date.now())-i*DAY;days.push({d,m:sumRange(d,d+DAY)})}
   const max=Math.max(30,...days.map(x=>x.m)),W=300,H=120,bw=28,gap=(W-7*bw)/6;
-  let svg='<svg viewBox="0 0 '+W+' '+(H+22)+'" width="100%">';
+  let svg='<svg viewBox="-16 0 '+(W+32)+' '+(H+22)+'" width="100%">';
   days.forEach((x,i)=>{
     const h=Math.round(x.m/max*H),xx=i*(bw+gap);
     svg+='<rect x="'+xx+'" y="'+(H-h)+'" width="'+bw+'" height="'+Math.max(h,2)+'" rx="6" fill="'+(i===6?'var(--acc)':'var(--acc2)')+'" opacity="'+(x.m?1:.25)+'"/>';
