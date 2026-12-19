@@ -29,7 +29,20 @@ jobs:
 
       - name: Build APK
         working-directory: android
-        run: gradle --no-daemon assembleRelease
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/focus-release.jks"
+            export KEYSTORE_FILE="$RUNNER_TEMP/focus-release.jks"
+            echo "Signing with the release key"
+          else
+            echo "No release key in secrets, signing with the debug key"
+          fi
+          gradle --no-daemon assembleRelease
 
       - name: Name the APK
         run: mv android/app/build/outputs/apk/release/app-release.apk "Focus-${{ github.ref_name }}.apk"

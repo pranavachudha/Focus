@@ -11,16 +11,28 @@ android {
         applicationId 'com.focusloop.app'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.0.1'
+    }
+
+    // Release signing. In GitHub Actions the key comes from repository secrets (see the workflow).
+    // Without those variables (for example a local build) the debug key is used instead.
+    signingConfigs {
+        release {
+            def keystorePath = System.getenv('KEYSTORE_FILE')
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            // Signed with the debug key so the APK installs directly on a phone.
-            // Create your own keystore if you ever publish to the Play Store.
-            signingConfig signingConfigs.debug
+            signingConfig System.getenv('KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug
         }
     }
 
