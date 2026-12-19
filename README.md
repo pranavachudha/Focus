@@ -19,6 +19,10 @@
   <img src="docs/screenshots/settings.png" width="22%" alt="Settings">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/palettes.png" width="90%" alt="Color palettes: Sage, Ocean, Lavender and Blush">
+</p>
+
 ## Why Focus?
 
 The Pomodoro technique is simple: work in short, focused sprints and rest between them. Focus keeps the app just as simple. There are no accounts, no ads, no subscriptions and no internet permission. Everything is stored on your phone, and every feature is available from the start.
@@ -34,12 +38,13 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 
 **Labels**
 - Unlimited colored labels (Work, Study, Reading, or anything else)
-- Rename, recolor and delete labels at any time
+- Rename, recolor (tap a label's dot) and delete labels at any time
 
 **Statistics and history**
 - Today, 7 days, 30 days and all-time views
 - Focused time, session count, daily average and current streak
 - 7-day bar chart and a per-label breakdown
+- GitHub-style streak heatmap of the last 22 weeks: square shade shows how close each day got to your daily goal, with current and longest streak
 - Daily goal shown on the timer screen
 - Full history grouped by day, with manual add, edit and delete of sessions
 
@@ -51,6 +56,7 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 **Comfort and control**
 - Dark screensaver mode with a large clock, and keep-screen-on while a session runs
 - Light, dark or system theme
+- Six soft color palettes (Sage, Ocean, Lavender, Blush, Sand, Slate) plus a custom hue picker; the status bar follows the theme
 - Export and import your data as a JSON backup (merges without duplicating sessions)
 - Works fully offline
 

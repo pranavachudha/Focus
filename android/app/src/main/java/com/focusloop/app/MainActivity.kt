@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -23,6 +24,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import java.io.File
 
@@ -172,6 +174,21 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
+
+        /** Colors the status and navigation bars to match the app background. */
+        @JavascriptInterface
+        fun setBars(color: String, lightIcons: Boolean) {
+            runOnUiThread {
+                try {
+                    val c = Color.parseColor(color)
+                    window.statusBarColor = c
+                    window.navigationBarColor = c
+                    val ctl = WindowInsetsControllerCompat(window, window.decorView)
+                    ctl.isAppearanceLightStatusBars = lightIcons
+                    ctl.isAppearanceLightNavigationBars = lightIcons
+                } catch (_: Exception) { }
             }
         }
 
