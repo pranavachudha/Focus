@@ -259,15 +259,17 @@ $('#flashB').onclick=()=>{$('#flash').style.display='none'};
 
 /* ---------- android bridge + wake lock ---------- */
 function schedule(){
-  if(!A||!A.schedule)return;
-  const t=S.timer,w=t.phase==='work';
-  A.schedule(t.endAt,w?'Focus session complete':'Break is over',w?'Time for a break.':'Ready to focus?');
+  try{
+    if(!A||!A.schedule)return;
+    const t=S.timer,w=t.phase==='work';
+    A.schedule(t.endAt,w?'Focus session complete':'Break is over',w?'Time for a break.':'Ready to focus?');
+  }catch(e){}
 }
-function cancelAlarm(){if(A&&A.cancel)A.cancel()}
+function cancelAlarm(){try{if(A&&A.cancel)A.cancel()}catch(e){}}
 let wl=null;
 async function wake(){
   const on=S.timer.running&&S.settings.keepAwake;
-  if(A&&A.keepScreenOn)A.keepScreenOn(on);
+  try{if(A&&A.keepScreenOn)A.keepScreenOn(on)}catch(e){}
   try{
     if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}
     else if(!on&&wl){await wl.release();wl=null}
@@ -281,22 +283,33 @@ function start(){
   try{audio()}catch(e){}
   if(!A&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission();
   t.running=true;t.endAt=Date.now()+t.remaining;
-  schedule();save();render();wake();
+  save();render();schedule();wake();
 }
 function pause(){
   const t=S.timer;if(!t.running)return;
-  t.remaining=left();t.running=false;cancelAlarm();save();render();wake();
+  t.remaining=left();t.running=false;save();render();cancelAlarm();wake();
 }
-function sessionTotal(){return dur(S.timer.phase)}
+function sessionTotal(){return dur(S.timer.phase)+(S.timer.extra||0)}
+/* Saves the time focused so far in the current focus session (whole minutes, at least 1). Returns minutes saved. */
+function savePartial(){
+  const t=S.timer;if(t.phase!=='work')return 0;
+  const done=Math.floor((sessionTotal()-left())/60000);
+  if(done<1)return 0;
+  addSession(Date.now()-done*60000,done,S.label);
+  return done;
+}
 function stop(){
-  const t=S.timer,done=Math.floor((sessionTotal()-left())/60000);
-  if(t.phase==='work'&&done>=1&&confirm('Save the '+done+' min you focused as a session?'))addSession(Date.now()-done*60000,done,S.label);
-  t.running=false;t.remaining=dur(t.phase);cancelAlarm();save();render();wake();
+  const t=S.timer,n=savePartial();
+  t.running=false;t.extra=0;t.remaining=dur(t.phase);
+  save();render();cancelAlarm();wake();
+  if(n)toast('Saved '+n+' min of focus');
 }
 function skip(){
-  const t=S.timer,was=t.phase;
-  t.running=false;cancelAlarm();
-  advance(was);t.remaining=dur(t.phase);save();render();wake();
+  const t=S.timer,was=t.phase,n=savePartial();
+  t.running=false;t.extra=0;
+  advance(was);t.remaining=dur(t.phase);
+  save();render();cancelAlarm();wake();
+  if(n)toast('Saved '+n+' min of focus');
 }
 function advance(was){
   const t=S.timer;
@@ -306,7 +319,9 @@ function advance(was){
 function finish(late){
   const t=S.timer,was=t.phase;
   t.running=false;cancelAlarm();
-  if(was==='work')addSession(Date.now()-dur('work'),S.settings.work,S.label);
+  const full=dur(was)+(t.extra||0);
+  if(was==='work')addSession(Date.now()-full,Math.round(full/60000),S.label);
+  t.extra=0;
   advance(was);t.remaining=dur(t.phase);
   save();render();notify(was,late);wake();
   if(S.settings.autoStart&&!late)start();
@@ -349,7 +364,7 @@ $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.label=b
 $('#bGo').onclick=()=>S.timer.running?pause():start();
 $('#bStop').onclick=stop;
 $('#bSkip').onclick=skip;
-$('#bPlus').onclick=()=>{const t=S.timer;if(t.running)t.endAt+=60000;else t.remaining+=60000;if(t.running)schedule();save();paintTime()};
+$('#bPlus').onclick=()=>{const t=S.timer;t.extra=(t.extra||0)+60000;if(t.running)t.endAt+=60000;else t.remaining+=60000;if(t.running)schedule();save();paintTime()};
 $('#bSaver').onclick=()=>{$('#saver').style.display='flex';if(A&&A.keepScreenOn)A.keepScreenOn(true);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{wl=wl||w})}catch(e){}};
 $('#saver').onclick=()=>{$('#saver').style.display='none';wake()};
 
@@ -447,7 +462,7 @@ NUM.forEach(k=>$('#s_'+k).onchange=e=>{
   let v=parseInt(e.target.value,10);const min=k==='dailyGoal'?0:1;
   if(isNaN(v)||v<min)v=DEF.settings[k];
   S.settings[k]=v;e.target.value=v;
-  if(!S.timer.running&&(k===S.timer.phase||k==='rounds'))S.timer.remaining=dur(S.timer.phase);
+  if(!S.timer.running&&(k===S.timer.phase||k==='rounds')){S.timer.extra=0;S.timer.remaining=dur(S.timer.phase)}
   if(S.timer.round>S.settings.rounds)S.timer.round=1;
   save();render();
 });
