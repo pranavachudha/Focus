@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>FocusLoop</title>
+<title>Focus</title>
 <style>
 :root{--bg:#f3f7f6;--card:#fff;--ink:#12302c;--mut:#5f7a75;--acc:#0f766e;--acc2:#14b8a6;--line:#dbe6e3;--danger:#c2410c;--ring:#e2ece9}
 :root[data-t=dark]{--bg:#0c1514;--card:#14221f;--ink:#e6f2ef;--mut:#8aa6a0;--acc:#2dd4bf;--acc2:#14b8a6;--line:#223632;--danger:#fb923c;--ring:#1e302c}
@@ -107,7 +107,7 @@ dialog .f input,dialog .f select{color:var(--ink);font-size:16px}
 </style>
 </head>
 <body>
-<header><h1>FocusLoop</h1><span id="goalTxt"></span></header>
+<header><h1>Focus</h1><span id="goalTxt"></span></header>
 <main>
 <section id="v-timer" class="on">
   <div class="chips" id="chips"></div>
@@ -252,7 +252,7 @@ function notify(finished,late){
   if(st.vibrate&&navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
   if(st.flash){$('#flashT').textContent=text;$('#flash').style.display='flex'}
   if(!A&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){
-    try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification('FocusLoop',{body:text,tag:'focusloop'}))}catch(e){}
+    try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification('Focus',{body:text,tag:'focusloop'}))}catch(e){}
   }
 }
 $('#flashB').onclick=()=>{$('#flash').style.display='none'};
@@ -329,7 +329,7 @@ function paintTime(){
   $('#time').textContent=txt;$('#saverT').textContent=txt;
   const p=1-l/sessionTotal();
   $('#rfg').style.strokeDashoffset=CIRC*(1-Math.min(1,Math.max(0,p)));
-  document.title=(S.timer.running?txt+' · ':'')+'FocusLoop';
+  document.title=(S.timer.running?txt+' · ':'')+'Focus';
 }
 function render(){
   const t=S.timer;
@@ -503,7 +503,7 @@ $('#fImp').onchange=e=>{
       const lids=new Set(S.labels.map(l=>l.id));
       d.labels.forEach(l=>{if(l&&l.id&&l.name&&!lids.has(l.id))S.labels.push({id:String(l.id),name:String(l.name),color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:'#94a3b8'})});
       save();fillSettings();render();renderHist();toast('Imported '+n+' session'+(n===1?'':'s'));
-    }catch(err){toast('That file is not a FocusLoop backup')}
+    }catch(err){toast('That file is not a Focus backup')}
     e.target.value='';
   };
   r.readAsText(f);

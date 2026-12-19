@@ -1,6 +1,6 @@
 {
-  "name": "FocusLoop",
-  "short_name": "FocusLoop",
+  "name": "Focus",
+  "short_name": "Focus",
   "description": "A Pomodoro focus timer with labels, stats, backup and custom alerts.",
   "start_url": "./index.html",
   "scope": "./",

@@ -80,7 +80,7 @@ class AlarmReceiver : BroadcastReceiver() {
         )
         val n = NotificationCompat.Builder(ctx, Alarm.CHANNEL)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle(intent.getStringExtra("title") ?: "FocusLoop")
+            .setContentTitle(intent.getStringExtra("title") ?: "Focus")
             .setContentText(intent.getStringExtra("text") ?: "")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)

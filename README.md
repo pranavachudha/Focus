@@ -1,4 +1,4 @@
-# FocusLoop
+# Focus
 
 A Pomodoro timer for Android. All "pro" style features are unlocked.
 
@@ -17,7 +17,7 @@ A Pomodoro timer for Android. All "pro" style features are unlocked.
 1. Create a free account at github.com and make a new empty repository.
 2. Upload everything in this folder to it (drag and drop in the browser works; keep the `.github` folder).
 3. Open the repository's **Actions** tab, choose **Build APK**, click **Run workflow**.
-4. After about 5 minutes, open the finished run and download the **FocusLoop-apk** artifact (a zip containing `app-release.apk`).
+4. After about 5 minutes, open the finished run and download the **Focus-apk** artifact (a zip containing `app-release.apk`).
 5. Copy the APK to your phone, open it and allow "Install unknown apps" when asked.
 
 ## Build locally instead
@@ -32,3 +32,6 @@ Host the `web` folder on any static host (GitHub Pages, Netlify) and open it in 
 - `web/` the whole app (HTML/CSS/JS)
 - `android/` thin Android shell: WebView, background alarm notification, file sharing for backups
 - `.github/workflows/build-apk.yml` cloud build
+
+## License
+MIT, see `LICENSE`. Replace `[YOUR NAME]` in that file with your name before publishing.
