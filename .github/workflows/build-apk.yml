@@ -25,7 +25,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.11.1'
 
       - name: Build APK
         working-directory: android
@@ -42,16 +42,25 @@ jobs:
           else
             echo "No release key in secrets, signing with the debug key"
           fi
-          gradle --no-daemon assembleRelease
+          gradle --no-daemon assembleRelease bundleRelease
 
       - name: Name the APK
         run: mv android/app/build/outputs/apk/release/app-release.apk "Focus-${{ github.ref_name }}.apk"
+
+      - name: Name the app bundle (for Google Play)
+        run: mv android/app/build/outputs/bundle/release/app-release.aab "Focus-${{ github.ref_name }}.aab"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Focus-apk
           path: Focus-*.apk
+
+      - name: Upload app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Focus-aab
+          path: Focus-*.aab
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')

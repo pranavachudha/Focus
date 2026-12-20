@@ -24,6 +24,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import java.io.File
@@ -63,6 +65,17 @@ class MainActivity : AppCompatActivity() {
 
         web = WebView(this)
         setContentView(web)
+        // Apps targeting Android 15+ draw edge-to-edge, so keep the web content clear of the
+        // status bar, navigation bar, camera cutout and on-screen keyboard.
+        ViewCompat.setOnApplyWindowInsetsListener(web) { v, insets ->
+            val i = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            v.setPadding(i.left, i.top, i.right, i.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -183,8 +196,8 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 try {
                     val c = Color.parseColor(color)
-                    window.statusBarColor = c
-                    window.navigationBarColor = c
+                    // The area behind the (transparent) system bars shows the window background.
+                    window.decorView.setBackgroundColor(c)
                     val ctl = WindowInsetsControllerCompat(window, window.decorView)
                     ctl.isAppearanceLightStatusBars = lightIcons
                     ctl.isAppearanceLightNavigationBars = lightIcons
