@@ -1,0 +1,32 @@
+Focus is a simple Pomodoro timer that helps you work in focused sprints and rest in between. It has no account, no ads, no tracking and no internet access. Everything stays on your phone.
+
+<b>Timer</b>
+• Focus, short break and long break with a progress ring
+• Set your own lengths and how many sessions come before a long break
+• Auto-start the next session, skip, add a minute or reset
+• Stop early and the time you already focused is still saved
+• Keeps accurate time in the background and rings when the screen is off
+
+<b>Labels</b>
+• Unlimited colored labels such as Work, Study or Reading
+• Rename, recolor or delete them any time
+
+<b>Stats</b>
+• Today, 7 days, 30 days and all-time totals
+• Daily average, current streak and longest streak
+• A GitHub-style streak heatmap that shows how close each day got to your goal
+• 7-day chart and a breakdown by label
+• Full history where you can add, edit or delete sessions
+
+<b>Alerts</b>
+• Four built-in tones or pick your own sound
+• Vibration and a full-screen visual alert
+• Dark screensaver clock and keep-screen-on mode
+
+<b>Look and feel</b>
+• Six soft color palettes plus a custom color
+• Light, dark or follow-the-system theme
+
+<b>Your data</b>
+• Export and import backups as a simple file
+• Works fully offline

@@ -1,0 +1,1 @@
+Android 16 target, edge-to-edge layout, whole-app color palettes, streak heatmap, input limits and partial session saving.
