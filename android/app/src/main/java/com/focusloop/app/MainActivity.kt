@@ -229,6 +229,17 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun version(): String = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        } catch (_: Exception) { "" }
+
+        @JavascriptInterface
+        fun build(): String = try {
+            val p = packageManager.getPackageInfo(packageName, 0)
+            (if (Build.VERSION.SDK_INT >= 28) p.longVersionCode else @Suppress("DEPRECATION") p.versionCode.toLong()).toString()
+        } catch (_: Exception) { "" }
+
+        @JavascriptInterface
         fun saveFile(name: String, json: String) {
             runOnUiThread {
                 try {

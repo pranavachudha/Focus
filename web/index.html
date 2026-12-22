@@ -110,6 +110,7 @@ dialog .f input,dialog .f select{color:var(--ink);font-size:16px}
 .bbar.now{background:var(--acc)}
 .bbar.zero{opacity:.25}
 .bday{font-size:11px;line-height:16px;height:16px;color:var(--mut)}
+a.pill{text-decoration:none;color:inherit}
 .hint{font-size:12px;color:var(--mut);margin:0 0 6px}
 .set.col{display:block}
 .hm{display:flex;gap:3px;margin-top:4px}
@@ -205,6 +206,10 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
   <div class="card"><h3>Backup</h3>
     <div class="act"><button class="pill" id="bExp">Export backup</button><button class="pill" id="bImp">Import backup</button><input type="file" id="fImp" hidden></div>
     <div class="act"><button class="pill dng" id="bWipe">Erase all data</button></div>
+  </div>
+  <div class="card"><h3>About</h3>
+    <div class="set"><label>Version<small id="verSub">Installed app</small></label><b id="verNum">…</b></div>
+    <div class="set"><label>Updates<small>Compare with the newest release</small></label><a class="pill" id="verLink" href="https://github.com/pranavachudha/Focus/releases/latest" target="_blank" rel="noopener">Latest release</a></div>
   </div>
 </section>
 </main>
@@ -694,6 +699,12 @@ $('#bExp').onclick=()=>{
   if(A&&A.share){A.share(name,data);return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');
 };
+(function(){
+  let v='',c='';
+  try{if(A&&A.version){v=String(A.version());c=A.build?String(A.build()):''}}catch(e){}
+  $('#verNum').textContent=v?('v'+v):'Web';
+  $('#verSub').textContent=v?('Installed app'+(c?' · build '+c:'')):'Running in a browser';
+})();
 window.__saved=ok=>toast(ok?'Backup saved':'Backup not saved');
 $('#bImp').onclick=()=>$('#fImp').click();
 $('#fImp').onchange=e=>{
