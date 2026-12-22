@@ -8,7 +8,11 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.webkit.JavascriptInterface
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
@@ -39,6 +43,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private lateinit var web: WebView
+    private lateinit var topBar: View
+    private lateinit var botBar: View
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
     private val chooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -79,7 +85,15 @@ class MainActivity : AppCompatActivity() {
             .build()
 
         web = WebView(this)
-        setContentView(web)
+        // Two thin strips behind the system bars, so the top can match the page and the
+        // bottom can match the tab bar (they are different colors in the app).
+        topBar = View(this)
+        botBar = View(this)
+        val root = FrameLayout(this)
+        root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(topBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, Gravity.TOP))
+        root.addView(botBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, Gravity.BOTTOM))
+        setContentView(root)
         // Apps targeting Android 15+ draw edge-to-edge, so keep the web content clear of the
         // status bar, navigation bar, camera cutout and on-screen keyboard.
         ViewCompat.setOnApplyWindowInsetsListener(web) { v, insets ->
@@ -89,6 +103,11 @@ class MainActivity : AppCompatActivity() {
                     WindowInsetsCompat.Type.ime()
             )
             v.setPadding(i.left, i.top, i.right, i.bottom)
+            val sb = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            topBar.layoutParams.height = sb.top
+            botBar.layoutParams.height = sb.bottom
+            topBar.requestLayout()
+            botBar.requestLayout()
             WindowInsetsCompat.CONSUMED
         }
         web.settings.apply {
@@ -221,6 +240,23 @@ class MainActivity : AppCompatActivity() {
                     val c = Color.parseColor(color)
                     // The area behind the (transparent) system bars shows the window background.
                     window.decorView.setBackgroundColor(c)
+                    val ctl = WindowInsetsControllerCompat(window, window.decorView)
+                    ctl.isAppearanceLightStatusBars = lightIcons
+                    ctl.isAppearanceLightNavigationBars = lightIcons
+                } catch (_: Exception) { }
+            }
+        }
+
+        /** Top bar color, bottom bar color, and whether the bar icons should be dark. */
+        @JavascriptInterface
+        fun setBars2(top: String, bottom: String, lightIcons: Boolean) {
+            runOnUiThread {
+                try {
+                    val t = Color.parseColor(top)
+                    val b = Color.parseColor(bottom)
+                    window.decorView.setBackgroundColor(t)
+                    topBar.setBackgroundColor(t)
+                    botBar.setBackgroundColor(b)
                     val ctl = WindowInsetsControllerCompat(window, window.decorView)
                     ctl.isAppearanceLightStatusBars = lightIcons
                     ctl.isAppearanceLightNavigationBars = lightIcons

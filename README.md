@@ -37,7 +37,7 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 ## Features
 
 **Timer**
-- Focus, short break and long break phases with a progress ring
+- Focus, short break and long break phases with a progress ring that takes the color of your current label
 - Adjustable lengths (focus up to 120 min, short break up to 30, long break up to 60) and 1 to 8 focus sessions before a long break; inputs are clamped so the layout never breaks
 - Auto-start the next session, skip a phase, add a minute, or reset
 - Stopping or skipping early saves the time you already focused
@@ -46,6 +46,7 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 
 **Labels**
 - Unlimited colored labels (Work, Study, Reading, or anything else)
+- Pick a label on the timer screen by swiping an endless, fading carousel: whatever sits in the middle is the current label
 - Rename, recolor (tap a label's dot) and delete labels at any time
 
 **Statistics and history**
@@ -53,7 +54,7 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 - Focused time, session count, daily average, best day, and current and longest streak
 - 7-day bar chart and a per-label breakdown
 - GitHub-style streak heatmap of the last 22 weeks: square shade shows how close each day got to your daily goal, with current and longest streak
-- Daily goal shown on the timer screen
+- Daily goal progress bar on the timer screen, with a gold star when you reach it and a counter of how many days you have reached your goal
 - Full history grouped by day, with manual add, edit and delete of sessions
 
 **Alerts**
@@ -65,7 +66,9 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 - Dark screensaver mode with a large clock, and keep-screen-on while a session runs
 - Light, dark or system theme
 - Six soft color palettes (Sage, Ocean, Lavender, Blush, Sand, Slate) plus a custom hue picker. The palette recolors the whole app (backgrounds, cards and text), and a switch keeps the neutral background if you prefer; the status bar follows the theme
-- Export and import your data as a JSON backup (merges without duplicating sessions)
+- Swipe left and right to move between the Timer, Stats, History and Settings tabs
+- Export and import your data and settings as a JSON backup. Sessions and labels merge without duplicates, and your timings, theme and palette are restored. Save it anywhere on your phone or to Drive
+- Version number in Settings, with a link to the latest release, so you can tell whether you are up to date
 - Works fully offline
 
 ## Install

@@ -52,6 +52,10 @@ nav button.on{color:var(--acc)}
 .ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ringwrap circle{fill:none;stroke-width:10;stroke-linecap:round}
 #v-timer{--tc:var(--acc)}
+@keyframes inR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+section.fromR{animation:inR .22s ease-out}
+section.fromL{animation:inL .22s ease-out}
 #rbg{stroke:color-mix(in srgb,var(--tc) 14%,var(--card))}
 #rfg{stroke:var(--tc);transition:stroke-dashoffset .3s linear,stroke .3s}
 .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -532,8 +536,8 @@ $('#bGo').onclick=()=>S.timer.running?pause():start();
 $('#bStop').onclick=stop;
 $('#bSkip').onclick=skip;
 $('#bPlus').onclick=()=>{const t=S.timer;if(sessionTotal()>=MAX_SESSION_MIN*60000){toast('Maximum session length is '+MAX_SESSION_MIN+' min');return}t.extra=(t.extra||0)+60000;if(t.running)t.endAt+=60000;else t.remaining+=60000;if(t.running)schedule();save();paintTime()};
-$('#bSaver').onclick=()=>{$('#saver').style.display='flex';if(A&&A.keepScreenOn)A.keepScreenOn(true);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{wl=wl||w})}catch(e){}};
-$('#saver').onclick=()=>{$('#saver').style.display='none';wake()};
+$('#bSaver').onclick=()=>{$('#saver').style.display='flex';try{if(A&&A.setBars2)A.setBars2('#000000','#000000',false)}catch(e){}if(A&&A.keepScreenOn)A.keepScreenOn(true);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{wl=wl||w})}catch(e){}};
+$('#saver').onclick=()=>{$('#saver').style.display='none';applyTheme();wake()};
 
 /* ---------- stats ---------- */
 let range='today';
@@ -621,7 +625,7 @@ function applyTheme(){
   ['bg','card','line','ink','mut'].forEach(n=>r.style.setProperty('--'+n,sf[n]));
   const bg=getComputedStyle(r).getPropertyValue('--bg').trim();
   document.querySelector('meta[name=theme-color]').content=bg;
-  try{if(A&&A.setBars)A.setBars(bg,!dark)}catch(e){}
+  try{if(A&&A.setBars2)A.setBars2(bg,sf.card,!dark);else if(A&&A.setBars)A.setBars(bg,!dark)}catch(e){}
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 function fillSettings(){
@@ -833,16 +837,39 @@ $('#fImp').onchange=e=>{
 $('#bWipe').onclick=()=>{if(confirm('Erase ALL sessions, labels and settings?')&&confirm('This cannot be undone. Erase everything?')){cancelAlarm();localStorage.removeItem(KEY);S=load();fillSettings();applyTheme();render();renderHist();renderStats();toast('All data erased')}};
 
 /* ---------- navigation ---------- */
+const TABS=['timer','stats','hist','set'];
+function curTab(){return TABS.find(v=>$('#v-'+v).classList.contains('on'))}
+function goTab(v,dir){
+  $$('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  $$('section').forEach(s=>{const on=s.id==='v-'+v;s.classList.remove('fromR','fromL');s.classList.toggle('on',on);if(on&&dir)s.classList.add(dir>0?'fromR':'fromL')});
+  if(v==='timer')requestAnimationFrame(()=>{chipSig='';renderChips()});
+  if(v==='stats')renderStats();
+  if(v==='hist')renderHist();
+  if(v==='set')fillSettings();
+  $('main').scrollTop=0;
+}
 $('#nav').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  $$('#nav button').forEach(x=>x.classList.toggle('on',x===b));
-  $$('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+b.dataset.v));
-  if(b.dataset.v==='timer')requestAnimationFrame(()=>{chipSig='';renderChips()});
-  if(b.dataset.v==='stats')renderStats();
-  if(b.dataset.v==='hist')renderHist();
-  if(b.dataset.v==='set')fillSettings();
-  $('main').scrollTop=0;
+  const from=TABS.indexOf(curTab()),to=TABS.indexOf(b.dataset.v);
+  if(from!==to)goTab(b.dataset.v,to>from?1:-1);
 };
+/* Swipe left/right anywhere on the page to change tab (not on the label row, sliders or dialogs). */
+(function(){
+  let x0=0,y0=0,t0=0,ok=false;
+  const skip=t=>t.closest&&t.closest('#chips,input,select,textarea,dialog,#saver,#flash,[data-noswipe]');
+  const m=$('main');
+  m.addEventListener('touchstart',e=>{
+    const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();
+    ok=e.touches.length===1&&!skip(e.target)&&!document.querySelector('dialog[open]');
+  },{passive:true});
+  m.addEventListener('touchend',e=>{
+    if(!ok)return;ok=false;
+    const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-t0>700)return;
+    const i=TABS.indexOf(curTab()),n=i+(dx<0?1:-1);
+    if(n>=0&&n<TABS.length)goTab(TABS[n],dx<0?1:-1);
+  },{passive:true});
+})();
 
 /* ---------- boot ---------- */
 applyTheme();fillSettings();
