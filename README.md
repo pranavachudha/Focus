@@ -33,7 +33,8 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 - Focus, short break and long break phases with a progress ring
 - Adjustable lengths (focus up to 120 min, short break up to 30, long break up to 60) and 1 to 8 focus sessions before a long break; inputs are clamped so the layout never breaks
 - Auto-start the next session, skip a phase, add a minute, or reset
-- Stopping early offers to save the time you already focused
+- Stopping or skipping early saves the time you already focused
+- Starts fresh every day: an unfinished cycle from yesterday resets to focus session 1 (any paused focus time is kept)
 - Accurate even when the app is in the background, because the timer is based on timestamps rather than ticks
 
 **Labels**
@@ -42,7 +43,7 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 
 **Statistics and history**
 - Today, 7 days, 30 days and all-time views
-- Focused time, session count, daily average and current streak
+- Focused time, session count, daily average, best day, and current and longest streak
 - 7-day bar chart and a per-label breakdown
 - GitHub-style streak heatmap of the last 22 weeks: square shade shows how close each day got to your daily goal, with current and longest streak
 - Daily goal shown on the timer screen
@@ -62,14 +63,13 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 
 ## Install
 
-### Download a build
+### Download the app
 
-1. Open the repository's **Actions** tab, then the latest successful **Build APK** run.
-2. Download the **Focus-apk** artifact and unzip it to get `app-release.apk`.
-3. Copy the APK to your phone and open it. Allow "Install unknown apps" for your file manager or browser when Android asks.
-4. On first launch, allow notifications so the timer can alert you when the screen is off.
+1. Open the [latest release](https://github.com/pranavachudha/Focus/releases/latest) and download `Focus-vX.Y.Z.apk`.
+2. Copy it to your phone and open it. Allow "Install unknown apps" for your browser or file manager when Android asks.
+3. On first launch, allow notifications so the timer can alert you when the screen is off.
 
-> The APK is signed with a debug key so it installs directly. Updating later works as long as you install builds from the same source; if Android refuses an update, uninstall first (export a backup beforehand).
+Releases are signed with a fixed key, so each new version installs over the old one and keeps your data. Every push also builds an APK as a downloadable artifact in the **Actions** tab.
 
 ### Build it yourself
 
@@ -81,7 +81,7 @@ gradle assembleRelease
 # APK: android/app/build/outputs/apk/release/app-release.apk
 ```
 
-Or let GitHub do it: fork the repository, enable Actions, and run the **Build APK** workflow.
+Or let GitHub do it: fork the repository, enable Actions, and run the **Build APK** workflow. Pushing a tag like `v1.2.0` publishes a release automatically.
 
 ### Try it in a browser
 
@@ -102,7 +102,7 @@ Focus is a thin native Android shell around a self-contained web app.
 | `web/` | The entire UI and logic: timer engine, stats, history, settings, backup. Plain HTML, CSS and JavaScript with no dependencies. Data lives in `localStorage`. |
 | `android/` | A Kotlin `WebView` host that loads the web app from bundled assets and exposes a small bridge: schedule or cancel an alarm, keep the screen on, and share a backup file. |
 | `AlarmReceiver` | Uses `AlarmManager.setAlarmClock`, which fires on time even in Doze mode without any special permission, and posts the end-of-session notification. |
-| `.github/workflows/` | Builds the APK in the cloud on every push. |
+| `.github/workflows/` | Builds the APK and AAB in the cloud on every push and publishes a release for each `v*` tag. |
 
 Because the timer stores an absolute end time, it stays correct if the app is paused, killed or the phone restarts, and it catches up the moment you return.
 
