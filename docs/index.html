@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus – a free, open-source Pomodoro timer for Android</title>
+<meta name="description" content="Focus is a free, open-source Pomodoro timer for Android with stats, streaks, labels and color palettes. No ads, no account, no tracking.">
+<style>
+:root{--bg:#f4f2ed;--card:#fffdf9;--ink:#26332d;--mut:#69766f;--acc:#4f8068}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a15;--card:#16241d;--ink:#e8efe9;--mut:#93a59b;--acc:#7fc0a1}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:820px;margin:0 auto;padding:48px 20px 64px}
+h1{font-size:44px;margin:0 0 8px;letter-spacing:-.02em}
+.lead{font-size:19px;color:var(--mut);margin:0 0 24px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px}
+a.btn{display:inline-block;padding:12px 22px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600}
+a.btn.alt{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.shots{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;margin-bottom:40px}
+.shots img{height:440px;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.18);flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:40px}
+.card{background:var(--card);border-radius:16px;padding:16px 18px}
+.card b{display:block;margin-bottom:4px}
+.card span{color:var(--mut);font-size:14px}
+h2{margin:0 0 12px}
+footer{color:var(--mut);font-size:14px;border-top:1px solid rgba(128,128,128,.25);padding-top:20px}
+footer a{color:var(--acc)}
+</style></head><body><main>
+<h1>Focus</h1>
+<p class="lead">A free, open-source Pomodoro timer for Android. No ads, no account, no tracking.</p>
+<div class="btns">
+<a class="btn" href="https://github.com/pranavachudha/Focus/releases/latest">Download APK</a>
+<a class="btn alt" href="https://github.com/pranavachudha/Focus">Source on GitHub</a>
+</div>
+<div class="shots">
+<img src="screenshots/timer.png" alt="Timer screen">
+<img src="screenshots/stats.png" alt="Statistics and streak heatmap">
+<img src="screenshots/history.png" alt="Session history">
+<img src="screenshots/palettes.png" alt="Color palettes">
+<img src="screenshots/timer-dark.png" alt="Dark mode">
+</div>
+<h2>What you get</h2>
+<div class="grid">
+<div class="card"><b>Flexible timer</b><span>Custom focus, short and long breaks and rounds. Keeps running with the screen off.</span></div>
+<div class="card"><b>Stats and streaks</b><span>Daily goal, 7-day chart, current and longest streak, and a GitHub-style heatmap.</span></div>
+<div class="card"><b>Labels and history</b><span>Tag sessions by subject and review everything you have focused on.</span></div>
+<div class="card"><b>Make it yours</b><span>Color palettes, custom colors, light and dark themes.</span></div>
+<div class="card"><b>Private</b><span>Everything stays on your device. Back up and restore with a file.</span></div>
+<div class="card"><b>Open source</b><span>MIT licensed. Releases are built automatically from the source.</span></div>
+</div>
+<h2>Install</h2>
+<p>Download the latest APK from the releases page and open it. If Android asks, allow installing from your browser. Future versions install over the old one and keep your data.</p>
+<footer><a href="privacy.html">Privacy policy</a> · <a href="https://github.com/pranavachudha/Focus/blob/main/LICENSE">MIT License</a></footer>
+</main></body></html>
