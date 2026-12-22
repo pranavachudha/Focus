@@ -103,6 +103,13 @@ dialog .f input,dialog .f select{color:var(--ink);font-size:16px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:60}
 #toast.on{opacity:1}
 .empty{text-align:center;color:var(--mut);padding:28px 0;font-size:14px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:158px}
+.bcol{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.bval{font-size:11px;line-height:14px;height:14px;color:var(--mut);white-space:nowrap}
+.bbar{width:100%;max-width:36px;border-radius:7px;background:var(--acc2)}
+.bbar.now{background:var(--acc)}
+.bbar.zero{opacity:.25}
+.bday{font-size:11px;line-height:16px;height:16px;color:var(--mut)}
 .hint{font-size:12px;color:var(--mut);margin:0 0 6px}
 .set.col{display:block}
 .hm{display:flex;gap:3px;margin-top:4px}
@@ -237,7 +244,7 @@ const DEF={
   settings:{work:25,short:5,long:15,rounds:4,autoStart:false,sound:'bell',volume:.8,vibrate:true,flash:true,keepAwake:true,theme:'auto',customSound:null,customName:'',dailyGoal:120,palette:'sage',customHue:150,customSat:35,tintApp:true},
   labels:[{id:'l1',name:'Work',color:'#5f9482'},{id:'l2',name:'Study',color:'#6d8fc0'},{id:'l3',name:'Reading',color:'#cf9a55'}],
   sessions:[],
-  timer:{phase:'work',round:1,running:false,endAt:0,remaining:25*60000},
+  timer:{phase:'work',round:1,running:false,endAt:0,remaining:25*60000,day:'',at:0},
   label:'l1'
 };
 let S=load();
@@ -331,14 +338,25 @@ function start(){
   const t=S.timer;if(t.running)return;
   try{audio()}catch(e){}
   if(!A&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission();
-  t.running=true;t.endAt=Date.now()+t.remaining;
+  t.running=true;t.endAt=Date.now()+t.remaining;markActive();
   save();render();schedule();wake();
 }
 function pause(){
   const t=S.timer;if(!t.running)return;
-  t.remaining=left();t.running=false;save();render();cancelAlarm();wake();
+  t.remaining=left();t.running=false;t.at=Date.now();save();render();cancelAlarm();wake();
 }
 function sessionTotal(){return dur(S.timer.phase)+(S.timer.extra||0)}
+function markActive(){const t=S.timer;t.day=dkey(Date.now());t.at=Date.now()}
+/* A new day starts fresh: back to focus session 1. Time already focused in a paused session is kept. */
+function resetCycle(){
+  const t=S.timer;if(t.running)return;
+  const dirty=t.phase!=='work'||t.round>1||t.remaining<dur('work')||(t.extra||0)>0;
+  if(t.phase==='work'){const done=Math.floor((sessionTotal()-t.remaining)/60000);if(done>=1)addSession((t.at||Date.now())-done*60000,done,S.label)}
+  t.phase='work';t.round=1;t.extra=0;t.remaining=dur('work');markActive();
+  save();render();
+  if(dirty)toast('New day: sessions reset');
+}
+function checkNewDay(){const t=S.timer;if(!t.running&&t.day&&t.day!==dkey(Date.now()))resetCycle()}
 /* Saves the time focused so far in the current focus session (whole minutes, at least 1). Returns minutes saved. */
 function savePartial(){
   const t=S.timer;if(t.phase!=='work')return 0;
@@ -349,14 +367,14 @@ function savePartial(){
 }
 function stop(){
   const t=S.timer,n=savePartial();
-  t.running=false;t.extra=0;t.remaining=dur(t.phase);
+  t.running=false;t.extra=0;t.remaining=dur(t.phase);markActive();
   save();render();cancelAlarm();wake();
   if(n)toast('Saved '+n+' min of focus');
 }
 function skip(){
   const t=S.timer,was=t.phase,n=savePartial();
   t.running=false;t.extra=0;
-  advance(was);t.remaining=dur(t.phase);
+  advance(was);t.remaining=dur(t.phase);markActive();
   save();render();cancelAlarm();wake();
   if(n)toast('Saved '+n+' min of focus');
 }
@@ -366,17 +384,18 @@ function advance(was){
   else{t.round=was==='long'?1:t.round+1;t.phase='work'}
 }
 function finish(late){
-  const t=S.timer,was=t.phase;
+  const t=S.timer,was=t.phase,end=Math.min(t.endAt||Date.now(),Date.now());
   t.running=false;cancelAlarm();
   const full=dur(was)+(t.extra||0);
-  if(was==='work')addSession(Date.now()-full,Math.round(full/60000),S.label);
-  t.extra=0;
+  if(was==='work')addSession(end-full,Math.round(full/60000),S.label);
+  t.extra=0;t.day=dkey(end);t.at=end;
   advance(was);t.remaining=dur(t.phase);
   save();render();notify(was,late);wake();
   if(S.settings.autoStart&&!late)start();
 }
 function tick(){
-  const t=S.timer;if(!t.running)return;
+  const t=S.timer;
+  if(!t.running){checkNewDay();return}
   if(Date.now()>=t.endAt)finish(Date.now()-t.endAt>8000);else paintTime();
 }
 setInterval(tick,250);
@@ -438,18 +457,17 @@ function renderStats(){
     '<div class="stat"><b>'+fm(total)+'</b><span>Focused time</span></div>'+
     '<div class="stat"><b>'+list.length+'</b><span>Sessions</span></div>'+
     '<div class="stat"><b>'+fm(total/spanDays)+'</b><span>Daily average</span></div>'+
-    '<div class="stat"><b>'+streak()+' day'+(streak()===1?'':'s')+'</b><span>Current streak</span></div>';
+    '<div class="stat"><b>'+streak()+' day'+(streak()===1?'':'s')+'</b><span>Current streak</span></div>'+
+    '<div class="stat"><b>'+bestStreak(dayTotals())+' day'+(bestStreak(dayTotals())===1?'':'s')+'</b><span>Longest streak</span></div>'+
+    '<div class="stat"><b>'+fm(Math.max(0,...Object.values(dayTotals())))+'</b><span>Best day</span></div>';
   // 7-day chart
   const days=[];for(let i=6;i>=0;i--){const d=sod(Date.now())-i*DAY;days.push({d,m:sumRange(d,d+DAY)})}
-  const max=Math.max(30,...days.map(x=>x.m)),W=300,H=120,bw=28,gap=(W-7*bw)/6;
-  let svg='<svg viewBox="-16 0 '+(W+32)+' '+(H+22)+'" width="100%">';
-  days.forEach((x,i)=>{
-    const h=Math.round(x.m/max*H),xx=i*(bw+gap);
-    svg+='<rect x="'+xx+'" y="'+(H-h)+'" width="'+bw+'" height="'+Math.max(h,2)+'" rx="6" fill="'+(i===6?'var(--acc)':'var(--acc2)')+'" opacity="'+(x.m?1:.25)+'"/>';
-    svg+='<text x="'+(xx+bw/2)+'" y="'+(H+15)+'" text-anchor="middle" font-size="11" fill="var(--mut)">'+['S','M','T','W','T','F','S'][new Date(x.d).getDay()]+'</text>';
-    if(x.m)svg+='<text x="'+(xx+bw/2)+'" y="'+(H-h-4)+'" text-anchor="middle" font-size="9" fill="var(--mut)">'+fm(x.m)+'</text>';
-  });
-  $('#chart').innerHTML=svg+'</svg>';
+  const max=Math.max(30,...days.map(x=>x.m)),BH=110;
+  const short=m=>m<60?m+'m':(Math.round(m/6)/10)+'h';
+  $('#chart').innerHTML='<div class="bars">'+days.map((x,i)=>{
+    const h=Math.max(x.m?4:2,Math.round(x.m/max*BH));
+    return '<div class="bcol" title="'+fm(x.m)+'"><span class="bval">'+(x.m?short(x.m):'')+'</span><div class="bbar'+(i===6?' now':'')+(x.m?'':' zero')+'" style="height:'+h+'px"></div><span class="bday">'+['S','M','T','W','T','F','S'][new Date(x.d).getDay()]+'</span></div>';
+  }).join('')+'</div>';
   // by label
   const by={};list.forEach(s=>{by[s.label]=(by[s.label]||0)+s.minutes});
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
@@ -711,6 +729,8 @@ applyTheme();fillSettings();
 if(S.timer.running&&Date.now()>=S.timer.endAt)finish(true);
 else if(S.timer.running){schedule()}
 else if(S.timer.remaining<=0||S.timer.remaining>dur(S.timer.phase)+3600000)S.timer.remaining=dur(S.timer.phase);
+if(!S.timer.day)markActive();
+checkNewDay();
 render();wake();
 if(!A&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
