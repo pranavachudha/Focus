@@ -557,7 +557,9 @@ function renderStats(){
   $('#cards').innerHTML=
     '<div class="stat"><b>'+fm(total)+'</b><span>Focused time</span></div>'+
     '<div class="stat"><b>'+list.length+'</b><span>Sessions</span></div>'+
-    '<div class="stat"><b>'+fm(total/spanDays)+'</b><span>Daily average</span></div>'+
+    (range==='today'
+      ?'<div class="stat"><b>'+(S.settings.dailyGoal?Math.min(999,Math.round(total/S.settings.dailyGoal*100))+'%':fm(list.length?total/list.length:0))+'</b><span>'+(S.settings.dailyGoal?'Of daily goal':'Avg. session')+'</span></div>'
+      :'<div class="stat"><b>'+fm(total/spanDays)+'</b><span>Daily average</span></div>')+
     '<div class="stat"><b>'+streak()+' day'+(streak()===1?'':'s')+'</b><span>Current streak</span></div>'+
     '<div class="stat"><b>'+bestStreak(dayTotals())+' day'+(bestStreak(dayTotals())===1?'':'s')+'</b><span>Longest streak</span></div>'+
     '<div class="stat"><b>'+fm(Math.max(0,...Object.values(dayTotals())))+'</b><span>Best day</span></div>';
