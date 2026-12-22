@@ -13,10 +13,17 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/timer.png" width="22%" alt="Timer">
-  <img src="docs/screenshots/stats.png" width="22%" alt="Statistics">
-  <img src="docs/screenshots/history.png" width="22%" alt="History">
-  <img src="docs/screenshots/settings.png" width="22%" alt="Settings">
+  <img src="docs/screenshots/timer.png" width="22%" alt="Timer, light">
+  <img src="docs/screenshots/stats.png" width="22%" alt="Statistics, light">
+  <img src="docs/screenshots/history.png" width="22%" alt="History, light">
+  <img src="docs/screenshots/settings.png" width="22%" alt="Settings, light">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/timer-dark.png" width="22%" alt="Timer, dark">
+  <img src="docs/screenshots/stats-dark.png" width="22%" alt="Statistics, dark">
+  <img src="docs/screenshots/history-dark.png" width="22%" alt="History, dark">
+  <img src="docs/screenshots/settings-dark.png" width="22%" alt="Settings, dark">
 </p>
 
 <p align="center">

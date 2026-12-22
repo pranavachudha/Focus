@@ -15,7 +15,7 @@ h1{font-size:44px;margin:0 0 8px;letter-spacing:-.02em}
 a.btn{display:inline-block;padding:12px 22px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600}
 a.btn.alt{background:transparent;color:var(--acc);border:2px solid var(--acc)}
 .shots{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;margin-bottom:40px}
-.shots img{height:440px;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.18);flex:none}
+.shots img{height:420px;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.18);flex:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:40px}
 .card{background:var(--card);border-radius:16px;padding:16px 18px}
 .card b{display:block;margin-bottom:4px}
@@ -30,23 +30,33 @@ footer a{color:var(--acc)}
 <a class="btn" href="https://github.com/pranavachudha/Focus/releases/latest">Download APK</a>
 <a class="btn alt" href="https://github.com/pranavachudha/Focus">Source on GitHub</a>
 </div>
+<h2>Light</h2>
 <div class="shots">
-<img src="screenshots/timer.png" alt="Timer screen">
-<img src="screenshots/stats.png" alt="Statistics and streak heatmap">
-<img src="screenshots/history.png" alt="Session history">
-<img src="screenshots/palettes.png" alt="Color palettes">
-<img src="screenshots/timer-dark.png" alt="Dark mode">
+<img src="screenshots/timer.png" alt="Timer, light">
+<img src="screenshots/stats.png" alt="Statistics and streak heatmap, light">
+<img src="screenshots/history.png" alt="Session history, light">
+<img src="screenshots/settings.png" alt="Settings, light">
 </div>
+<h2>Dark</h2>
+<div class="shots">
+<img src="screenshots/timer-dark.png" alt="Timer, dark">
+<img src="screenshots/stats-dark.png" alt="Statistics and streak heatmap, dark">
+<img src="screenshots/history-dark.png" alt="Session history, dark">
+<img src="screenshots/settings-dark.png" alt="Settings, dark">
+</div>
+<h2>Color palettes</h2>
+<div class="shots"><img src="screenshots/palettes.png" alt="Sage, Ocean, Lavender and Blush palettes" style="height:300px"></div>
 <h2>What you get</h2>
 <div class="grid">
 <div class="card"><b>Flexible timer</b><span>Custom focus, short and long breaks and rounds. Keeps running with the screen off.</span></div>
 <div class="card"><b>Stats and streaks</b><span>Daily goal, 7-day chart, current and longest streak, and a GitHub-style heatmap.</span></div>
 <div class="card"><b>Labels and history</b><span>Tag sessions by subject and review everything you have focused on.</span></div>
 <div class="card"><b>Make it yours</b><span>Color palettes, custom colors, light and dark themes.</span></div>
-<div class="card"><b>Private</b><span>Everything stays on your device. Back up and restore with a file.</span></div>
+<div class="card"><b>Export and import</b><span>Save all your sessions, labels and settings to a JSON file and restore them on any phone with Import.</span></div>
+<div class="card"><b>Private</b><span>Everything stays on your device. No account, no tracking, works offline.</span></div>
 <div class="card"><b>Open source</b><span>MIT licensed. Releases are built automatically from the source.</span></div>
 </div>
 <h2>Install</h2>
-<p>Download the latest APK from the releases page and open it. If Android asks, allow installing from your browser. Future versions install over the old one and keep your data.</p>
+<p>Download the latest APK from the releases page and open it. If Android asks, allow installing from your browser. Future versions install over the old one and keep your data. To move to a new phone, use Export in Settings, then Import on the new one.</p>
 <footer><a href="privacy.html">Privacy policy</a> · <a href="https://github.com/pranavachudha/Focus/blob/main/LICENSE">MIT License</a></footer>
 </main></body></html>
