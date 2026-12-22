@@ -26,27 +26,30 @@ nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width
 nav button.on{color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
 .card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:600}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
-.chip{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px;display:flex;align-items:center;gap:7px;cursor:pointer}
+.chips{position:relative;display:flex;gap:8px;overflow-x:auto;padding:4px 50% 8px;scrollbar-width:none;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%,#000 76%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 24%,#000 76%,transparent 100%)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:center;transition:opacity .15s;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px;display:flex;align-items:center;gap:7px;cursor:pointer}
 .chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.chip.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.chip.on{border-color:var(--tc);box-shadow:0 0 0 1px var(--tc) inset;font-weight:600}
 .ringwrap{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:14px auto 6px}
 .ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ringwrap circle{fill:none;stroke-width:10;stroke-linecap:round}
-#rbg{stroke:var(--ring)}
-#rfg{stroke:var(--acc);transition:stroke-dashoffset .3s linear,stroke .3s}
+#v-timer{--tc:var(--acc)}
+#rbg{stroke:color-mix(in srgb,var(--tc) 14%,var(--card))}
+#rfg{stroke:var(--tc);transition:stroke-dashoffset .3s linear,stroke .3s}
 .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #time.long{font-size:clamp(36px,12.5vw,54px)}
 #time{font-size:clamp(46px,16vw,68px);font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:1px}
 #phase{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:1.4px}
 .dots{display:flex;gap:7px;justify-content:center;margin:2px 0 12px}
 .dots b{width:9px;height:9px;border-radius:50%;background:var(--ring)}
-.dots b.d{background:var(--acc)}
-.dots b.c{background:var(--acc2);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc2) 30%,transparent)}
+.dots b.d{background:var(--tc)}
+.dots b.c{background:color-mix(in srgb,var(--tc) 65%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 25%,transparent)}
 .ctl{display:flex;justify-content:center;align-items:center;gap:18px;margin:6px 0}
 .btn{border:0;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);width:54px;height:54px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.btn.main{width:78px;height:78px;background:var(--acc);border-color:var(--acc);color:var(--on)}
+.btn.main{width:78px;height:78px;background:var(--tc);border-color:var(--tc);color:var(--on);transition:background .3s,border-color .3s}
 .btn.main svg{width:32px;height:32px}
 .row2{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
 .pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
@@ -424,18 +427,54 @@ function paintTime(){
 function render(){
   const t=S.timer;
   $('#phase').textContent=PH[t.phase];$('#saverP').textContent=PH[t.phase];
-  $('#rfg').style.stroke=t.phase==='work'?'var(--acc)':'var(--brk)';
+  $('#v-timer').style.setProperty('--tc',t.phase==='work'?lab(S.label).color:'var(--brk)');
   $('#bGo').innerHTML=t.running?ICON_PAUSE:ICON_PLAY;
   $('#bGo').title=t.running?'Pause':'Start';
   $('#dots').innerHTML=Array.from({length:S.settings.rounds},(_,i)=>'<b class="'+(i+1<t.round||(i+1===t.round&&t.phase!=='work')?'d':'')+(i+1===t.round&&t.phase==='work'?' c':'')+'"></b>').join('');
-  $('#chips').innerHTML=S.labels.map(l=>'<button class="chip '+(l.id===S.label?'on':'')+'" data-id="'+l.id+'"><i style="background:'+esc(l.color)+'"></i>'+esc(l.name)+'</button>').join('');
+  renderChips();
   paintTime();paintGoal();
 }
 function paintGoal(){
   const g=S.settings.dailyGoal,today=sumRange(sod(Date.now()),Infinity);
   $('#goalTxt').textContent=g?fm(today)+' / '+fm(g)+' today':fm(today)+' today';
 }
-$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.label=b.dataset.id;save();render()};
+/* Label carousel: whatever sits in the centre of the row is the current label. */
+let chipSig='',chipBusy=false,chipTimer=0;
+function chipCentered(){
+  const box=$('#chips'),mid=box.scrollLeft+box.clientWidth/2;let best=null,bd=1e9;
+  box.querySelectorAll('.chip').forEach(b=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid);if(d<bd){bd=d;best=b}});
+  return best;
+}
+function chipMark(id){$$('#chips .chip').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
+function chipGo(id,smooth){
+  const box=$('#chips'),b=box.querySelector('.chip[data-id="'+id+'"]');
+  if(!b||!box.clientWidth)return;
+  box.scrollTo({left:b.offsetLeft+b.offsetWidth/2-box.clientWidth/2,behavior:smooth?'smooth':'auto'});
+}
+function renderChips(){
+  const box=$('#chips'),sig=JSON.stringify(S.labels.map(l=>[l.id,l.name,l.color]));
+  if(sig!==chipSig){
+    chipSig=sig;
+    box.innerHTML=S.labels.map(l=>'<button class="chip" data-id="'+l.id+'"><i style="background:'+esc(l.color)+'"></i>'+esc(l.name)+'</button>').join('');
+    chipMark(S.label);chipGo(S.label,false);return;
+  }
+  if(chipBusy)return;
+  chipMark(S.label);
+  const c=chipCentered();
+  if(c&&c.dataset.id!==S.label)chipGo(S.label,false);
+}
+$('#chips').addEventListener('scroll',()=>{
+  const c=chipCentered();if(!c)return;
+  chipBusy=true;chipMark(c.dataset.id);
+  if(S.timer.phase==='work')$('#v-timer').style.setProperty('--tc',lab(c.dataset.id).color);
+  clearTimeout(chipTimer);
+  chipTimer=setTimeout(()=>{
+    chipBusy=false;const f=chipCentered();
+    if(f&&f.dataset.id!==S.label){S.label=f.dataset.id;save()}
+    render();
+  },140);
+},{passive:true});
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;chipGo(b.dataset.id,true)};
 $('#bGo').onclick=()=>S.timer.running?pause():start();
 $('#bStop').onclick=stop;
 $('#bSkip').onclick=skip;
@@ -745,6 +784,7 @@ $('#nav').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   $$('#nav button').forEach(x=>x.classList.toggle('on',x===b));
   $$('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+b.dataset.v));
+  if(b.dataset.v==='timer')requestAnimationFrame(()=>{chipSig='';renderChips()});
   if(b.dataset.v==='stats')renderStats();
   if(b.dataset.v==='hist')renderHist();
   if(b.dataset.v==='set')fillSettings();
