@@ -9,14 +9,30 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Focus</title>
 <style>
-:root{--bg:#f6f4ef;--card:#fffdfa;--ink:#27302b;--mut:#6d7a73;--line:#e6e2d9;--danger:#b4532a;--acc:#4f8068;--acc2:#86b3a0;--on:#ffffff;--brk:#c4965a;--ring:color-mix(in srgb,var(--acc) 13%,var(--card))}
-:root[data-t=dark]{--bg:#131917;--card:#1b2320;--ink:#e8eee9;--mut:#93a39b;--line:#2a3531;--danger:#f0a070;--on:#0e1a15;--brk:#d9ae72}
+:root{--bg:#f6f4ef;--card:#fffdfa;--ink:#27302b;--mut:#6d7a73;--line:#e6e2d9;--danger:#b4532a;--acc:#4f8068;--acc2:#86b3a0;--on:#ffffff;--brk:#c4965a;--gold:#e0a43a;--ring:color-mix(in srgb,var(--acc) 13%,var(--card))}
+:root[data-t=dark]{--bg:#131917;--card:#1b2320;--ink:#e8eee9;--mut:#93a39b;--line:#2a3531;--danger:#f0a070;--on:#0e1a15;--brk:#d9ae72;--gold:#f0c264}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 header{padding:14px 20px 4px;display:flex;align-items:center;justify-content:space-between}
 header h1{font-size:20px;margin:0;letter-spacing:.2px}
 header span{font-size:12px;color:var(--mut)}
+.stars{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:4px 11px 4px 8px;border-radius:999px}
+.stars svg,.gstar svg{width:18px;height:18px;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.stars.on svg,.gstar.on svg,#ringStar.on svg{fill:var(--gold)}
+.stars:not(.on) svg{opacity:.55}
+.stars small{font-weight:400;font-size:12px;color:var(--mut)}
+#ringStar{position:absolute;top:19%;left:50%;width:26px;height:26px;margin-left:-13px;opacity:0;transform:scale(.4);transition:opacity .35s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+#ringStar svg{width:100%;height:100%;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#ringStar.on{opacity:1;transform:scale(1)}
+.goal{margin:20px 22px 0}
+.gtop{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:7px}
+.gtop b{color:var(--ink);font-weight:600}
+.gstar{display:flex;align-items:center;gap:5px;color:var(--mut)}
+.gstar.on{color:var(--gold);font-weight:600}
+.gbar{height:10px;border-radius:999px;background:color-mix(in srgb,var(--tc) 14%,var(--card));overflow:hidden}
+.gbar i{display:block;height:100%;border-radius:999px;background:var(--tc);width:0;transition:width .5s,background .4s}
+.goal.done .gbar i{background:linear-gradient(90deg,var(--gold),color-mix(in srgb,var(--gold) 70%,#fff))}
 main{flex:1;overflow-y:auto;padding:8px 16px 24px}
 section{display:none;max-width:560px;margin:0 auto}
 section.on{display:block}
@@ -143,12 +159,13 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
 </style>
 </head>
 <body>
-<header><h1>Focus</h1><span id="goalTxt"></span></header>
+<header><h1>Focus</h1><div class="stars" id="stars" title="Days you reached your daily goal"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg><span id="starN" style="font-size:14px;color:inherit">0</span></div></header>
 <main>
 <section id="v-timer" class="on">
   <div class="chips" id="chips"></div>
   <div class="ringwrap">
     <svg viewBox="0 0 120 120"><circle id="rbg" cx="60" cy="60" r="54"/><circle id="rfg" cx="60" cy="60" r="54"/></svg>
+    <div id="ringStar"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg></div>
     <div class="center"><div id="time">25:00</div><div id="phase">Focus</div></div>
   </div>
   <div class="dots" id="dots"></div>
@@ -160,6 +177,10 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
   <div class="row2">
     <button class="pill" id="bPlus">+1 min</button>
     <button class="pill" id="bSaver">Screensaver</button>
+  </div>
+  <div class="goal" id="goal">
+    <div class="gtop"><span id="gTxt"></span><span class="gstar" id="gStar"></span></div>
+    <div class="gbar"><i id="gFill"></i></div>
   </div>
 </section>
 
@@ -436,45 +457,77 @@ function render(){
 }
 function paintGoal(){
   const g=S.settings.dailyGoal,today=sumRange(sod(Date.now()),Infinity);
-  $('#goalTxt').textContent=g?fm(today)+' / '+fm(g)+' today':fm(today)+' today';
+  const done=g>0&&today>=g;
+  $('#goal').style.display=g?'':'none';
+  $('#stars').style.display=g?'':'none';
+  if(!g)return;
+  const days=Object.values(dayTotals()).filter(m=>m>=g).length;
+  $('#starN').textContent=days;
+  $('#stars').classList.toggle('on',done);
+  $('#stars').title=days+' day'+(days===1?'':'s')+' you reached your daily goal';
+  $('#goal').classList.toggle('done',done);
+  $('#gTxt').innerHTML='<b>'+fm(today)+'</b> / '+fm(g)+' today';
+  $('#gFill').style.width=Math.min(100,Math.round(today/g*100))+'%';
+  $('#gStar').classList.toggle('on',done);
+  $('#gStar').innerHTML=done?'<svg viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg> Goal reached!':Math.max(0,Math.round(g-today))+'m to go';
+  $('#ringStar').classList.toggle('on',done);
 }
-/* Label carousel: whatever sits in the centre of the row is the current label. */
-let chipSig='',chipBusy=false,chipTimer=0;
+/* Label carousel: an endless loop; whatever sits in the centre is the current label. */
+let chipSig='',chipBusy=false,chipTimer=0,chipN=1;
+const chipEls=()=>[...$('#chips').querySelectorAll('.chip')];
 function chipCentered(){
   const box=$('#chips'),mid=box.scrollLeft+box.clientWidth/2;let best=null,bd=1e9;
-  box.querySelectorAll('.chip').forEach(b=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid);if(d<bd){bd=d;best=b}});
+  chipEls().forEach(b=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid);if(d<bd){bd=d;best=b}});
   return best;
 }
-function chipMark(id){$$('#chips .chip').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
-function chipGo(id,smooth){
-  const box=$('#chips'),b=box.querySelector('.chip[data-id="'+id+'"]');
-  if(!b||!box.clientWidth)return;
-  box.scrollTo({left:b.offsetLeft+b.offsetWidth/2-box.clientWidth/2,behavior:smooth?'smooth':'auto'});
+function chipMark(el){chipEls().forEach(b=>b.classList.toggle('on',b===el))}
+function chipTarget(id){
+  const L=S.labels.length,i=Math.max(0,S.labels.findIndex(l=>l.id===id));
+  return chipEls()[(chipN-1)/2*L+i];
+}
+function chipGo(el,smooth){
+  const box=$('#chips');if(!el||!box.clientWidth)return;
+  box.scrollTo({left:el.offsetLeft+el.offsetWidth/2-box.clientWidth/2,behavior:smooth?'smooth':'auto'});
+}
+function chipWrap(){ /* jump back to the middle copy so the loop never runs out */
+  const L=S.labels.length;if(chipN<2)return;
+  const els=chipEls(),c=chipCentered(),k=Math.floor(els.indexOf(c)/L),m=(chipN-1)/2;
+  if(k!==m)$('#chips').scrollLeft+=(m-k)*(els[L].offsetLeft-els[0].offsetLeft);
+}
+function buildChips(){
+  const box=$('#chips'),L=S.labels.length;
+  const one=S.labels.map(l=>'<button class="chip" data-id="'+l.id+'"><i style="background:'+esc(l.color)+'"></i>'+esc(l.name)+'</button>').join('');
+  box.innerHTML=one;chipN=1;
+  if(L>1){
+    chipN=3;
+    if(box.clientWidth){
+      const e=chipEls(),setW=e[L-1].offsetLeft+e[L-1].offsetWidth-e[0].offsetLeft+8;
+      while(chipN*setW<5*box.clientWidth&&chipN<11)chipN+=2;
+    }
+    box.innerHTML=one.repeat(chipN);
+  }
+  chipGo(chipTarget(S.label),false);chipMark(chipCentered());
 }
 function renderChips(){
-  const box=$('#chips'),sig=JSON.stringify(S.labels.map(l=>[l.id,l.name,l.color]));
-  if(sig!==chipSig){
-    chipSig=sig;
-    box.innerHTML=S.labels.map(l=>'<button class="chip" data-id="'+l.id+'"><i style="background:'+esc(l.color)+'"></i>'+esc(l.name)+'</button>').join('');
-    chipMark(S.label);chipGo(S.label,false);return;
-  }
+  const sig=JSON.stringify(S.labels.map(l=>[l.id,l.name,l.color]));
+  if(sig!==chipSig){chipSig=sig;buildChips();return}
   if(chipBusy)return;
-  chipMark(S.label);
   const c=chipCentered();
-  if(c&&c.dataset.id!==S.label)chipGo(S.label,false);
+  if(c&&c.dataset.id!==S.label)chipGo(chipTarget(S.label),false);
+  chipMark(chipCentered());
 }
 $('#chips').addEventListener('scroll',()=>{
   const c=chipCentered();if(!c)return;
-  chipBusy=true;chipMark(c.dataset.id);
+  chipBusy=true;chipMark(c);
   if(S.timer.phase==='work')$('#v-timer').style.setProperty('--tc',lab(c.dataset.id).color);
   clearTimeout(chipTimer);
   chipTimer=setTimeout(()=>{
     chipBusy=false;const f=chipCentered();
     if(f&&f.dataset.id!==S.label){S.label=f.dataset.id;save()}
-    render();
+    chipWrap();render();
   },140);
 },{passive:true});
-$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;chipGo(b.dataset.id,true)};
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;chipGo(b,true)};
 $('#bGo').onclick=()=>S.timer.running?pause():start();
 $('#bStop').onclick=stop;
 $('#bSkip').onclick=skip;
