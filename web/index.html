@@ -203,7 +203,7 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
     <div class="act"><input id="nlName" placeholder="New label name" style="flex:1;min-width:120px"><button class="sw" id="nlColor" data-c="#8c7ab8" style="background:#8c7ab8;flex:none"></button><button class="pill" id="bNL">Add</button></div>
   </div>
   <div class="card"><h3>Backup</h3>
-    <div class="act"><button class="pill" id="bExp">Export backup</button><button class="pill" id="bImp">Import backup</button><input type="file" id="fImp" accept="application/json,.json" hidden></div>
+    <div class="act"><button class="pill" id="bExp">Export backup</button><button class="pill" id="bImp">Import backup</button><input type="file" id="fImp" hidden></div>
     <div class="act"><button class="pill dng" id="bWipe">Erase all data</button></div>
   </div>
 </section>
@@ -688,11 +688,13 @@ $('#heat').onclick=e=>{
 
 /* ---------- backup ---------- */
 $('#bExp').onclick=()=>{
-  const data=JSON.stringify({app:'focusloop',version:1,exported:new Date().toISOString(),settings:S.settings,labels:S.labels,sessions:S.sessions},null,1);
+  const data=JSON.stringify({app:'focusloop',version:2,exported:new Date().toISOString(),settings:S.settings,label:S.label,labels:S.labels,sessions:S.sessions},null,1);
   const name='focusloop-backup-'+dkey(Date.now())+'.json';
+  if(A&&A.saveFile){A.saveFile(name,data);return}
   if(A&&A.share){A.share(name,data);return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');
 };
+window.__saved=ok=>toast(ok?'Backup saved':'Backup not saved');
 $('#bImp').onclick=()=>$('#fImp').click();
 $('#fImp').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
@@ -705,7 +707,21 @@ $('#fImp').onchange=e=>{
       d.sessions.forEach(s=>{if(s&&s.id&&!ids.has(s.id)&&isFinite(s.start)&&isFinite(s.minutes)){S.sessions.push({id:String(s.id),start:+s.start,minutes:+s.minutes,label:s.label});n++}});
       const lids=new Set(S.labels.map(l=>l.id));
       d.labels.forEach(l=>{if(l&&l.id&&l.name&&!lids.has(l.id))S.labels.push({id:String(l.id),name:String(l.name),color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:'#94a3b8'})});
-      save();fillSettings();render();renderHist();toast('Imported '+n+' session'+(n===1?'':'s'));
+      let cfg=false;
+      if(d.settings&&typeof d.settings==='object'){
+        Object.keys(DEF.settings).forEach(k=>{
+          const v=d.settings[k],dv=DEF.settings[k];
+          if(v===undefined)return;
+          if(k==='customSound'){if(v===null||(typeof v==='string'&&v.indexOf('data:audio')===0)){S.settings[k]=v;cfg=true}return}
+          if(typeof v===typeof dv){S.settings[k]=v;cfg=true}
+        });
+        if(typeof d.label==='string'&&S.labels.some(l=>l.id===d.label))S.label=d.label;
+        const t=S.timer;
+        if(!t.running){t.phase='work';t.round=1;t.extra=0;t.remaining=dur('work')}
+        clampAll(S);
+      }
+      save();applyTheme();fillSettings();render();renderHist();renderStats();
+      toast('Imported '+n+' session'+(n===1?'':'s')+(cfg?' and your settings':''));
     }catch(err){toast('That file is not a Focus backup')}
     e.target.value='';
   };

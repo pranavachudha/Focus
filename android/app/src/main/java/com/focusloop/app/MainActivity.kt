@@ -48,6 +48,21 @@ class MainActivity : AppCompatActivity() {
         fileCallback = null
     }
 
+    private var pendingBackup: String? = null
+
+    private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val data = pendingBackup
+        pendingBackup = null
+        var ok = false
+        if (uri != null && data != null) {
+            try {
+                contentResolver.openOutputStream(uri, "wt")?.use { it.write(data.toByteArray(Charsets.UTF_8)) }
+                ok = true
+            } catch (_: Exception) { }
+        }
+        if (uri != null || data != null) web.evaluateJavascript("window.__saved&&window.__saved($ok)", null)
+    }
+
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -140,7 +155,15 @@ class MainActivity : AppCompatActivity() {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = callback
                 return try {
-                    chooser.launch(params.createIntent())
+                    // Don't filter by MIME type: backups saved on the phone are often tagged
+                    // text/plain or octet-stream and would show greyed out otherwise.
+                    val types = params.acceptTypes.filter { it.isNotBlank() }
+                    val mime = if (types.isNotEmpty() && types.all { it.startsWith("audio/") }) "audio/*" else "*/*"
+                    val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = mime
+                    }
+                    chooser.launch(pick)
                     true
                 } catch (e: Exception) {
                     fileCallback = null
@@ -202,6 +225,19 @@ class MainActivity : AppCompatActivity() {
                     ctl.isAppearanceLightStatusBars = lightIcons
                     ctl.isAppearanceLightNavigationBars = lightIcons
                 } catch (_: Exception) { }
+            }
+        }
+
+        @JavascriptInterface
+        fun saveFile(name: String, json: String) {
+            runOnUiThread {
+                try {
+                    pendingBackup = json
+                    createBackup.launch(name)
+                } catch (_: Exception) {
+                    pendingBackup = null
+                    web.evaluateJavascript("window.__saved&&window.__saved(false)", null)
+                }
             }
         }
 
