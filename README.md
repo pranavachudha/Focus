@@ -51,10 +51,10 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 
 **Statistics and history**
 - Today, 7 days, 30 days and all-time views
-- Focused time, session count, daily average, best day, and current and longest streak
+- Simple cards for Today, 7 days and 30 days (focused time, sessions, daily average or goal progress, best day). The All view adds longest streak, days you reached your goal, days focused and average session
 - 7-day bar chart and a per-label breakdown
 - GitHub-style streak heatmap of the last 22 weeks: square shade shows how close each day got to your daily goal, with current and longest streak
-- Daily goal progress bar on the timer screen, with a gold star when you reach it and a counter of how many days you have reached your goal
+- Daily goal progress bar on the timer screen, with a gold star when you reach it. The top bar shows a flame with your current streak and a star with how many days you have reached your goal
 - Full history grouped by day, with manual add, edit and delete of sessions
 
 **Alerts**

@@ -240,6 +240,8 @@ class MainActivity : AppCompatActivity() {
                     val c = Color.parseColor(color)
                     // The area behind the (transparent) system bars shows the window background.
                     window.decorView.setBackgroundColor(c)
+                    window.statusBarColor = c
+                    window.navigationBarColor = c
                     val ctl = WindowInsetsControllerCompat(window, window.decorView)
                     ctl.isAppearanceLightStatusBars = lightIcons
                     ctl.isAppearanceLightNavigationBars = lightIcons
@@ -255,6 +257,14 @@ class MainActivity : AppCompatActivity() {
                     val t = Color.parseColor(top)
                     val b = Color.parseColor(bottom)
                     window.decorView.setBackgroundColor(t)
+                    // Older Android versions (and some phone skins) paint these over the window,
+                    // so they have to be set too or the theme's startup color shows through.
+                    window.statusBarColor = t
+                    window.navigationBarColor = b
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        window.isStatusBarContrastEnforced = false
+                        window.isNavigationBarContrastEnforced = false
+                    }
                     topBar.setBackgroundColor(t)
                     botBar.setBackgroundColor(b)
                     val ctl = WindowInsetsControllerCompat(window, window.decorView)
