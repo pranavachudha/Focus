@@ -27,6 +27,13 @@
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/timer-dim.png" width="22%" alt="Timer, dim">
+  <img src="docs/screenshots/stats-dim.png" width="22%" alt="Statistics, dim">
+  <img src="docs/screenshots/history-dim.png" width="22%" alt="History, dim">
+  <img src="docs/screenshots/settings-dim.png" width="22%" alt="Settings, dim">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/palettes.png" width="90%" alt="Color palettes: Sage, Ocean, Lavender and Blush">
 </p>
 

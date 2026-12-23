@@ -265,7 +265,7 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
     <div class="set"><label>Keep screen on while running</label><input type="checkbox" id="s_keepAwake"></div>
   </div>
   <div class="card"><h3>Appearance</h3>
-    <div class="set"><label>Theme</label><select id="s_theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+    <div class="set"><label>Theme</label><select id="s_theme"><option value="auto">System</option><option value="light">Light</option><option value="dim">Dim (in between)</option><option value="dark">Dark</option></select></div>
     <div class="set"><label>Color the whole app<small>Backgrounds and cards follow the palette</small></label><input type="checkbox" id="s_tintApp"></div>
     <div class="set col"><label>Color palette</label><div class="pal" id="pal"></div></div>
     <div id="customBox" style="display:none">
@@ -678,7 +678,7 @@ $('#d_del').onclick=()=>{if(editing&&confirm('Delete this session?')){S.sessions
 /* ---------- settings ---------- */
 const NUM=['work','short','long','rounds','dailyGoal'],BOOL=['autoStart','vibrate','flash','keepAwake'];
 function applyTheme(){
-  const th=S.settings.theme,dark=th==='dark'||(th==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const th=S.settings.theme,dark=th==='dark'||th==='dim'||(th==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
   const r=document.documentElement;r.dataset.t=dark?'dark':'light';
   const c=palColors(dark);
   r.style.setProperty('--acc',c[0]);r.style.setProperty('--acc2',c[1]);
@@ -761,14 +761,17 @@ const PALS={
 };
 const SAGE_SURF={
   l:{bg:'#f6f4ef',card:'#fffdfa',line:'#e6e2d9',ink:'#27302b',mut:'#6d7a73'},
-  d:{bg:'#131917',card:'#1b2320',line:'#2a3531',ink:'#e8eee9',mut:'#93a39b'}
+  d:{bg:'#131917',card:'#1b2320',line:'#2a3531',ink:'#e8eee9',mut:'#93a39b'},
+  m:{bg:'#262e2b',card:'#303935',line:'#434e49',ink:'#ebf0ec',mut:'#a6b5ad'}
 };
 /* Background, card, line and text colors for a palette. force=true ignores the "color the whole app" switch (used for swatch previews). */
 function surf(id,dark,force){
   const st=S.settings;
-  if(id==='sage'||(!st.tintApp&&!force))return dark?SAGE_SURF.d:SAGE_SURF.l;
+  const dim=dark&&st.theme==='dim';
+  if(id==='sage'||(!st.tintApp&&!force))return dark?(dim?SAGE_SURF.m:SAGE_SURF.d):SAGE_SURF.l;
   const h=id==='custom'?st.customHue:(PALS[id]||PALS.sage).h;
   const k=id==='custom'?Math.min(1.3,st.customSat/35):(PALS[id]||PALS.sage).k;
+  if(dim)return{bg:hsl2hex(h,13*k,18),card:hsl2hex(h,12*k,23),line:hsl2hex(h,9*k,32),ink:hsl2hex(h,20*k,93),mut:hsl2hex(h,8*k,69)};
   return dark
     ?{bg:hsl2hex(h,16*k,8),card:hsl2hex(h,14*k,12),line:hsl2hex(h,11*k,20),ink:hsl2hex(h,22*k,93),mut:hsl2hex(h,9*k,64)}
     :{bg:hsl2hex(h,24*k,95),card:hsl2hex(h,38*k,99),line:hsl2hex(h,18*k,87),ink:hsl2hex(h,28*k,15),mut:hsl2hex(h,10*k,44)};
