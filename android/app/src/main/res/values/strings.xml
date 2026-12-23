@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">Focus</string>
+    <string name="widget_desc">Your timer and today\'s progress</string>
+    <string name="widget_toggle">Start or pause the timer</string>
+    <string name="tile_label">Focus</string>
 </resources>

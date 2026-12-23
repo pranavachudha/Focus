@@ -2,9 +2,13 @@ package com.focusloop.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.StatusBarManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -40,6 +44,7 @@ class MainActivity : AppCompatActivity() {
         @Volatile
         var inForeground = false
         private const val HOST = "appassets.androidplatform.net"
+        const val ACTION_TOGGLE = "com.focusloop.app.TOGGLE"
     }
 
     private lateinit var web: WebView
@@ -55,6 +60,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var pendingBackup: String? = null
+    private var pageReady = false
+    private var pendingToggle = false
 
     private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         val data = pendingBackup
@@ -120,6 +127,11 @@ class MainActivity : AppCompatActivity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 loader.shouldInterceptRequest(request.url)
+
+            override fun onPageFinished(view: WebView, url: String) {
+                pageReady = true
+                runToggle()
+            }
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (request.url.host == HOST) return false
@@ -193,6 +205,29 @@ class MainActivity : AppCompatActivity() {
         web.addJavascriptInterface(Bridge(), "Android")
         if (savedInstanceState == null) web.loadUrl("https://$HOST/assets/index.html")
         else web.restoreState(savedInstanceState)
+        handleIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    /** The widget and the quick tile ask the app to start or pause the timer. */
+    private fun handleIntent(i: Intent?) {
+        if (i?.action == ACTION_TOGGLE) {
+            i.action = null
+            pendingToggle = true
+            runToggle()
+        }
+    }
+
+    private fun runToggle() {
+        if (pageReady && pendingToggle) {
+            pendingToggle = false
+            web.evaluateJavascript("window.__nativeToggle&&window.__nativeToggle()", null)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -246,6 +281,45 @@ class MainActivity : AppCompatActivity() {
                     ctl.isAppearanceLightStatusBars = lightIcons
                     ctl.isAppearanceLightNavigationBars = lightIcons
                 } catch (_: Exception) { }
+            }
+        }
+
+        /** Timer snapshot for the home-screen widget and the quick-settings tile. */
+        @JavascriptInterface
+        fun pushState(json: String) {
+            FocusState.save(this@MainActivity, json)
+            FocusWidget.refresh(this@MainActivity)
+            FocusTileService.refresh(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun pinWidget(): Boolean {
+            return try {
+                val mgr = AppWidgetManager.getInstance(this@MainActivity)
+                if (mgr.isRequestPinAppWidgetSupported) {
+                    mgr.requestPinAppWidget(ComponentName(this@MainActivity, FocusWidget::class.java), null, null)
+                } else {
+                    false
+                }
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun addTile(): Boolean {
+            if (Build.VERSION.SDK_INT < 33) return false
+            return try {
+                val sbm = getSystemService(StatusBarManager::class.java)
+                sbm.requestAddTileService(
+                    ComponentName(this@MainActivity, FocusTileService::class.java),
+                    getString(R.string.tile_label),
+                    Icon.createWithResource(this@MainActivity, R.drawable.ic_tile),
+                    mainExecutor
+                ) { }
+                true
+            } catch (_: Exception) {
+                false
             }
         }
 

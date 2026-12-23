@@ -69,6 +69,10 @@ object Alarm {
 class AlarmReceiver : BroadcastReceiver() {
     @SuppressLint("MissingPermission")
     override fun onReceive(ctx: Context, intent: Intent) {
+        try {
+            FocusWidget.refresh(ctx)
+            FocusTileService.refresh(ctx)
+        } catch (_: Exception) { }
         // The web app plays its own sound when it is on screen.
         if (MainActivity.inForeground) return
         if (Build.VERSION.SDK_INT >= 33 &&

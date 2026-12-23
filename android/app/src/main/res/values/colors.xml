@@ -1,3 +1,9 @@
 <resources>
     <color name="ic_launcher_background">#376050</color>
+    <color name="widget_bg">#FFFDF9</color>
+    <color name="widget_ink">#26332D</color>
+    <color name="widget_muted">#69766F</color>
+    <color name="widget_accent">#4F8068</color>
+    <color name="widget_track">#E3E9E4</color>
+    <color name="widget_stroke">#E4E1D9</color>
 </resources>

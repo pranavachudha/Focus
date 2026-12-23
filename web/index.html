@@ -33,6 +33,7 @@ header span{font-size:12px;color:var(--mut)}
 #ringStar svg{width:100%;height:100%;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;fill:none}
 #ringStar.on{opacity:1;transform:scale(1)}
 .goal{margin:20px 22px 0}
+.goal.lg{margin-top:14px}
 .gtop{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:7px}
 .gtop b{color:var(--ink);font-weight:600}
 .gstar{display:flex;align-items:center;gap:5px;color:var(--mut)}
@@ -112,7 +113,7 @@ input[type=checkbox]:checked::after{left:21px}
 .full{width:100%}
 .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .act .pill.dng{color:var(--danger);border-color:var(--danger)}
-.lab{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lab{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .lab:last-of-type{border-bottom:0}
 .lab i{width:24px;height:24px;border-radius:50%;flex:none;cursor:pointer;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
 .lab span{flex:1}
@@ -244,6 +245,10 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
     <div class="gtop"><span id="gTxt"></span><span class="gstar" id="gStar"></span></div>
     <div class="gbar"><i id="gFill"></i></div>
   </div>
+  <div class="goal lg" id="lgoal">
+    <div class="gtop"><span id="lgTxt"></span><span class="gstar" id="lgStar"></span></div>
+    <div class="gbar"><i id="lgFill"></i></div>
+  </div>
 </section>
 
 <section id="v-stats">
@@ -289,6 +294,10 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
   </div>
   <div class="card"><h3>Labels</h3><div class="hint">Tap a dot to change its color</div><div id="labList"></div>
     <div class="act"><input id="nlName" placeholder="New label name" style="flex:1;min-width:120px"><button class="sw" id="nlColor" data-c="#8c7ab8" style="background:#8c7ab8;flex:none"></button><button class="pill" id="bNL">Add</button></div>
+  </div>
+  <div class="card" id="nativeCard" style="display:none"><h3>Widget and quick tile</h3>
+    <p class="hint">Put a Focus widget on your home screen, or a tile in the quick settings panel. Tapping either opens Focus and starts or pauses the timer.</p>
+    <div class="act"><button class="pill" id="bWidget">Add widget</button><button class="pill" id="bTile">Add quick tile</button></div>
   </div>
   <div class="card"><h3>Backup</h3>
     <div class="act"><button class="pill" id="bExp">Export backup</button><button class="pill" id="bImp">Import backup</button><input type="file" id="fImp" hidden></div>
@@ -361,7 +370,19 @@ function clampAll(m){
   if(t.round>st.rounds||t.round<1)t.round=1;
   if(!t.running){t.extra=0;t.remaining=t.remaining>0?Math.min(t.remaining,full):full}
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Storage is full – export a backup')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Storage is full – export a backup')}syncNative()}
+/* Tell the Android widget and quick-settings tile what the timer is doing. */
+let _sn=0;
+function syncNative(){
+  clearTimeout(_sn);
+  _sn=setTimeout(()=>{try{
+    if(!(A&&A.pushState))return;
+    const t=S.timer,L=lab(S.label);
+    A.pushState(JSON.stringify({phase:t.phase,running:t.running,endAt:t.endAt,remaining:left(),label:L.name,color:L.color,
+      today:sumRange(sod(Date.now()),Infinity),goal:S.settings.dailyGoal,day:dkey(Date.now()),round:t.round,rounds:S.settings.rounds}));
+  }catch(e){}},250);
+}
+window.__nativeToggle=()=>{try{goTab('timer')}catch(e){}if(S.timer.running)pause();else start()};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 
 /* ---------- time helpers ---------- */
@@ -525,8 +546,18 @@ function paintStreak(){
   $('#fireN').textContent=n;$('#fire').classList.toggle('on',today&&n>0);
   $('#fire').title=n+' day'+(n===1?'':'s')+' streak'+(today?'':' - focus today to keep it going');
 }
+function paintLabelGoal(){
+  const l=lab(S.label),g=l.goal||0,box=$('#lgoal');
+  box.style.display=g?'':'none';if(!g)return;
+  const t0=sod(Date.now()),today=S.sessions.filter(x=>x.label===l.id&&x.start>=t0).reduce((a,x)=>a+x.minutes,0),done=today>=g;
+  $('#lgTxt').innerHTML='<b>'+esc(l.name)+'</b> '+fm(today)+' / '+fm(g);
+  $('#lgFill').style.width=Math.min(100,Math.round(today/g*100))+'%';
+  box.classList.toggle('done',done);
+  $('#lgStar').classList.toggle('on',done);
+  $('#lgStar').innerHTML=done?RC_STAR+' Done':'';
+}
 function paintGoal(){
-  paintStreak();paintRecapBtn();
+  paintStreak();paintRecapBtn();paintLabelGoal();
   const g=S.settings.dailyGoal,today=sumRange(sod(Date.now()),Infinity);
   const done=g>0&&today>=g;
   $('#goal').style.display=g?'':'none';
@@ -746,12 +777,17 @@ $('#fSound').onchange=e=>{
   const r=new FileReader();r.onload=()=>{S.settings.customSound=r.result;S.settings.customName=f.name;S.settings.sound='custom';save();fillSettings();toast('Custom sound set')};r.readAsDataURL(f);
 };
 function renderLabels(){
-  $('#labList').innerHTML=S.labels.map(l=>'<div class="lab" data-id="'+l.id+'"><i data-a="col" style="background:'+esc(l.color)+'"></i><span>'+esc(l.name)+'</span><button class="pill" data-a="ren">Rename</button><button class="pill dng" data-a="del">✕</button></div>').join('');
+  $('#labList').innerHTML=S.labels.map(l=>'<div class="lab" data-id="'+l.id+'"><i data-a="col" style="background:'+esc(l.color)+'"></i><span>'+esc(l.name)+'</span><button class="pill" data-a="goal">'+(l.goal?'Goal '+fm(l.goal):'Goal')+'</button><button class="pill" data-a="ren">Rename</button><button class="pill dng" data-a="del">✕</button></div>').join('');
 }
 $('#labList').onclick=e=>{
   const row=e.target.closest('.lab'),a=e.target.dataset.a;if(!row||!a)return;
   const l=S.labels.find(x=>x.id===row.dataset.id);
   if(a==='col'){pickColor(l.color,c=>{l.color=c;save();fillSettings();render()});return}
+  if(a==='goal'){
+    const v=prompt('Daily goal for "'+l.name+'" in minutes (0 for none)',String(l.goal||0));
+    if(v!==null){const n=Math.max(0,Math.min(600,Math.round(+v)||0));if(n)l.goal=n;else delete l.goal;save();fillSettings();render()}
+    return;
+  }
   if(a==='ren'){const n=prompt('Label name',l.name);if(n&&n.trim()){l.name=n.trim();save();fillSettings();render()}}
   if(a==='del'){
     if(S.labels.length<2){toast('Keep at least one label');return}
@@ -880,6 +916,12 @@ $('#bExp').onclick=()=>{
   $('#verNum').textContent=v?('v'+v):'Web';
   $('#verSub').textContent=v?('Installed app'+(c?' · build '+c:'')):'Running in a browser';
 })();
+if(A&&A.pinWidget){
+  $('#nativeCard').style.display='';
+  $('#bWidget').onclick=()=>{let ok=false;try{ok=A.pinWidget()}catch(e){}toast(ok?'Follow the prompt to place the widget':'Long-press your home screen, tap Widgets and pick Focus')};
+  $('#bTile').onclick=()=>{let ok=false;try{ok=A.addTile()}catch(e){}toast(ok?'Confirm the tile in the prompt':'Swipe down twice, tap the pencil and drag the Focus tile in')};
+}
+syncNative();
 window.__saved=ok=>toast(ok?'Backup saved':'Backup not saved');
 $('#bImp').onclick=()=>$('#fImp').click();
 $('#fImp').onchange=e=>{
@@ -892,7 +934,12 @@ $('#fImp').onchange=e=>{
       const ids=new Set(S.sessions.map(s=>s.id));let n=0;
       d.sessions.forEach(s=>{if(s&&s.id&&!ids.has(s.id)&&isFinite(s.start)&&isFinite(s.minutes)){S.sessions.push({id:String(s.id),start:+s.start,minutes:+s.minutes,label:s.label});n++}});
       const lids=new Set(S.labels.map(l=>l.id));
-      d.labels.forEach(l=>{if(l&&l.id&&l.name&&!lids.has(l.id))S.labels.push({id:String(l.id),name:String(l.name),color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:'#94a3b8'})});
+      d.labels.forEach(l=>{
+        if(!l||!l.id||!l.name)return;
+        const g=Math.max(0,Math.min(600,Math.round(+l.goal)||0));
+        if(!lids.has(l.id)){const nl={id:String(l.id),name:String(l.name),color:/^#[0-9a-f]{6}$/i.test(l.color)?l.color:'#94a3b8'};if(g)nl.goal=g;S.labels.push(nl)}
+        else if(l.goal!==undefined){const ex=S.labels.find(x=>x.id===l.id);if(ex){if(g)ex.goal=g;else delete ex.goal}}
+      });
       let cfg=false;
       if(d.settings&&typeof d.settings==='object'){
         Object.keys(DEF.settings).forEach(k=>{
@@ -921,7 +968,14 @@ const WDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturd
 const RC_FLAME='<svg class="fl" viewBox="0 0 24 24"><path d="M13 2.5c.3 3.2 4.6 5 4.6 10.4a5.6 5.6 0 0 1-11.2 0c0-2.4 1.2-3.9 2.4-5.2.1 1.7.8 2.7 1.9 3.1C10 7.6 11 4.4 13 2.5z"/></svg>';
 const RC_STAR='<svg viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg>';
 const mid=(y,m)=>'m'+y+'-'+m;
+function mondayOf(ts){const d=new Date(ts);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function weekId(d){return 'w'+dkey(d.getTime())}
 function recapRange(id){
+  if(id[0]==='w'){
+    const k=id.slice(1),f=new Date(k+'T00:00:00'),t=new Date(f);t.setDate(t.getDate()+7);
+    const last=new Date(t);last.setDate(last.getDate()-1);
+    return{from:f.getTime(),to:t.getTime(),label:fd(k)+' - '+fd(dkey(last.getTime())),year:false,week:true};
+  }
   if(id[0]==='y'){const y=+id.slice(1);return{from:new Date(y,0,1).getTime(),to:new Date(y+1,0,1).getTime(),label:String(y),year:true,y}}
   const p=id.slice(1).split('-').map(Number),y=p[0],m=p[1];
   return{from:new Date(y,m,1).getTime(),to:new Date(y,m+1,1).getTime(),label:MONTHS[m]+' '+y,year:false,y,m};
@@ -949,7 +1003,7 @@ const fd=k=>new Date(k+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',
 const fdl=k=>new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const h12=h=>(h%12||12)+(h<12?' AM':' PM');
 const FX=[
-  ['Your month in focus','🎯','✨ ⭐ 💫',''],['You focused for','⏱️','🔥 ✨ ⏳',''],['You showed up on','💪','📅 ✅ 💪',''],
+  ['Your month in focus','🎯','✨ ⭐ 💫',''],['Your week in focus','🗓️','✨ ⭐ 💫',''],['Label goals','🎯','🎯 ✨ ⭐','🎉 ⭐ ✨ 🎊'],['You focused for','⏱️','🔥 ✨ ⏳',''],['You showed up on','💪','📅 ✅ 💪',''],
   ['Longest streak','🔥','🔥 🔥 ✨',''],['Daily goal reached','🏆','⭐ ✨ 🌟','🎉 ⭐ 🎊 ✨ 🌟'],['Your best day','🚀','✨ 🚀 ☄️',''],
   ['Where your time went','📚','📚 ✏️ 💡',''],['You focus best','⏰','⏰ ✨ 🕒',''],["That's a wrap",'🎉','🎊 ✨ 🥳','🎉 🎊 ⭐ ✨ 🥳'],
   ['Your year in focus','🎆','✨ 🎇 ⭐','🎆 ✨ 🎇 🎉 ⭐'],['This year you focused for','⏳','🔥 ⏳ ✨',''],['Month by month','📈','📈 ✨ 📊',''],
@@ -1000,6 +1054,24 @@ function monthSlides(id){
   out.push(sl('acc',kk("That's a wrap")+'<div class="big">Keep it going</div><div class="sub"><b>'+fm(R.total)+'</b> · '+R.sessions+' sessions · '+R.days.length+' days</div><button class="xbtn" id="stDone">Done</button>'));
   return out;
 }
+function weekSlides(id){
+  const r=recapRange(id),R=recapStats(r.from,r.to),out=[];
+  const pf=new Date(r.from);pf.setDate(pf.getDate()-7);const P=recapStats(pf.getTime(),r.from);
+  const span=Math.max(1,Math.min(7,Math.ceil((Date.now()-r.from)/DAY)));
+  out.push(sl('acc',kk('Your week in focus')+'<div class="big" style="font-size:clamp(32px,10.5vw,52px)">'+r.label+'</div><div class="sub">Here is how it went.</div>'));
+  let cmp='';if(P.total>0){const pc=Math.round((R.total-P.total)/P.total*100);cmp=pc===0?'<br>About the same as the week before.':'<br><b>'+(pc>0?'↑ '+pc+'% more':'↓ '+Math.abs(pc)+'% less')+'</b> than the week before.'}
+  out.push(sl('flame',kk('You focused for')+'<div class="big">'+cu(R.total,'min')+'</div><div class="sub">across <b>'+R.sessions+' session'+(R.sessions===1?'':'s')+'</b>'+cmp+'</div>'));
+  out.push(sl('blue',kk('You showed up on')+'<div class="big">'+cu(R.days.length)+' <small>day'+(R.days.length===1?'':'s')+'</small></div><div class="sub">out of '+span+' day'+(span===1?'':'s')+' this week.</div>'));
+  if(R.goal&&R.goalDays)out.push(sl('gold',kk('Daily goal reached')+'<div class="big">'+RC_STAR+' '+cu(R.goalDays)+' <small>day'+(R.goalDays===1?'':'s')+'</small></div><div class="sub">You aimed for <b>'+fm(R.goal)+'</b> a day.</div>'));
+  const ld={};S.sessions.forEach(x=>{if(x.start<r.from||x.start>=r.to)return;const k=x.label+'|'+dkey(x.start);ld[k]=(ld[k]||0)+x.minutes});
+  const lg=S.labels.filter(l=>l.goal>0).map(l=>{let met=0,tot=0;Object.keys(ld).forEach(k=>{if(k.indexOf(l.id+'|')===0){tot+=ld[k];if(ld[k]>=l.goal)met++}});return{l,met,tot}}).filter(x=>x.tot>0||x.met>0);
+  if(lg.length)out.push(sl('plum',kk('Label goals')+'<div class="lb">'+lg.slice(0,5).map(x=>'<em>'+esc(x.l.name)+'</em><span>'+x.met+' of '+span+' days</span><div class="tr"><i data-w="'+Math.round(Math.min(1,x.met/span)*100)+'"></i></div>').join('')+'</div><div class="sub">Days you met each label goal.</div>'));
+  if(R.bestDay)out.push(sl('dark',kk('Your best day')+'<div class="big">'+fm(R.bestMin)+'</div><div class="sub">'+fdl(R.bestDay)+'.<br>Longest single session: <b>'+fm(R.longest)+'</b>.</div>'));
+  if(R.labels.length)out.push(sl('blue',kk('Where your time went')+labRows(R,3)));
+  if(R.total)out.push(sl('plum',kk('You focus best')+'<div class="big">'+h12(R.peakHour)+'</div><div class="sub">and most often on <b>'+WDAYS[R.peakWd]+'s</b>.</div>'));
+  out.push(sl('acc',kk("That's a wrap")+'<div class="big">Next week?</div><div class="sub"><b>'+fm(R.total)+'</b> · '+R.sessions+' sessions · '+R.days.length+' days</div><button class="xbtn" id="stDone">Done</button>'));
+  return out;
+}
 function yearSlides(id){
   const r=recapRange(id),R=recapStats(r.from,r.to),out=[],y=r.y,now=new Date();
   const elapsed=now.getFullYear()===y?Math.floor((now-new Date(y,0,1))/DAY)+1:(new Date(y+1,0,1)-new Date(y,0,1))/DAY;
@@ -1028,6 +1100,7 @@ function recapDue(){
   if(m===11&&d>=20)ids.push('y'+y);
   if(m===0&&d<=10)ids.push('y'+(y-1));
   if(d<=7)ids.push(m?mid(y,m-1):mid(y-1,11));
+  if(n.getDay()>=1&&n.getDay()<=3){const pw=mondayOf(Date.now());pw.setDate(pw.getDate()-7);ids.push(weekId(pw))}
   return ids.filter(id=>!S.recap.seen.includes(id)&&recapHas(id));
 }
 function paintRecapBtn(){const b=$('#rcBtn');if(b)b.classList.toggle('new',recapDue().length>0)}
@@ -1037,7 +1110,9 @@ function renderRecapList(){
   for(let i=0;i<12;i++){const d=new Date(n.getFullYear(),n.getMonth()-i,1),id=mid(d.getFullYear(),d.getMonth());
     if(recapHas(id))items.push([id,i===0?'This month':MONTHS[d.getMonth()].slice(0,3)+' '+d.getFullYear()])}
   const ys=[...new Set(S.sessions.map(x=>new Date(x.start).getFullYear()))].sort((a,b)=>b-a).map(y=>['y'+y,y+' year']);
-  const all=ys.concat(items.slice(0,6));
+  const wk=[],cw=mondayOf(Date.now()),pw=new Date(cw);pw.setDate(pw.getDate()-7);
+  [[weekId(cw),'This week'],[weekId(pw),'Last week']].forEach(([id,t])=>{if(recapHas(id))wk.push([id,t])});
+  const all=wk.concat(ys,items.slice(0,6));
   $('#rcHint').textContent=all.length?'Tap to play your story. A new one glows in the header at the start of each month.':'Focus for a while and your recaps will show up here.';
   $('#recaps').innerHTML=all.map(([id,t])=>'<button class="pill" data-rc="'+id+'">'+t+'</button>').join('');
 }
@@ -1054,7 +1129,7 @@ $('#rcBtn').onclick=()=>{
 /* story player: tap right = next, tap left = back, hold = pause, swipe down or X = close */
 let ST=null;const SDUR=5600;
 function openStory(id){
-  const slides=id[0]==='y'?yearSlides(id):monthSlides(id);
+  const slides=id[0]==='y'?yearSlides(id):id[0]==='w'?weekSlides(id):monthSlides(id);
   if(!slides.length)return;
   markSeen(id);
   ST={id,slides,i:0,t:0,paused:false,last:performance.now(),raf:0};
