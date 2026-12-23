@@ -30,6 +30,14 @@
   <img src="docs/screenshots/palettes.png" width="90%" alt="Color palettes: Sage, Ocean, Lavender and Blush">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/recap.png" width="90%" alt="Monthly recap shown as tap-through story slides">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/recap-year.png" width="90%" alt="Year in focus recap">
+</p>
+
 ## Why Focus?
 
 The Pomodoro technique is simple: work in short, focused sprints and rest between them. Focus keeps the app just as simple. There are no accounts, no ads, no subscriptions and no internet permission. Everything is stored on your phone, and every feature is available from the start.
@@ -51,11 +59,17 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 
 **Statistics and history**
 - Today, 7 days, 30 days and all-time views
-- Simple cards for Today, 7 days and 30 days (focused time, sessions, daily average or goal progress, best day). The All view adds longest streak, days you reached your goal, days focused and average session
+- Simple cards for Today, 7 days and 30 days (focused time, sessions, daily average, best day). The All view adds longest streak, days you reached your goal, days focused and longest session
 - 7-day bar chart and a per-label breakdown
 - GitHub-style streak heatmap of the last 22 weeks: square shade shows how close each day got to your daily goal, with current and longest streak
 - Daily goal progress bar on the timer screen, with a gold star when you reach it. The top bar shows a flame with your current streak and a star with how many days you have reached your goal
 - Full history grouped by day, with manual add, edit and delete of sessions
+
+**Recaps**
+- A story-style recap, like a WhatsApp status: tap to go forward, tap the left side to go back, hold to pause, swipe down to close
+- A monthly recap with total focus time and the change from last month, days you showed up, longest streak, goals reached, your best day, where your time went and your peak hour. Its icon in the top bar glows during the first week of each month
+- A year-end recap with much more: hours and days of focus, month by month chart, streaks, goals, biggest day, top labels, favorite weekday, whether you are an early bird or night owl, and a typical focus day. It glows from December 20 until January 10
+- Any past month or year can be replayed from the Recaps card on the Stats tab
 
 **Alerts**
 - Four built-in tones, or pick your own audio file
