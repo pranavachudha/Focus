@@ -182,7 +182,17 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
 #storyX{position:absolute;top:16px;right:10px;z-index:4;background:none;border:0;color:#fff;width:44px;height:44px;font-size:28px;line-height:1;cursor:pointer}
 #storySlide{position:absolute;inset:0}
 .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:84px 30px 64px;color:#fff}
-.slide>*{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.slide>*{position:relative;z-index:1;opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.slide>.fx{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:1!important;transform:none!important;transition:none}
+.slide>.hero{position:absolute;right:20px;bottom:50px;font-size:88px;line-height:1;z-index:1}
+.slide.go>.hero{animation:heroPop .9s cubic-bezier(.3,1.7,.5,1) .45s both,wobble 3.4s ease-in-out 1.5s infinite}
+.fx i{position:absolute;bottom:-60px;font-style:normal;opacity:0;animation:floatUp linear infinite}
+.fx b{position:absolute;left:50%;top:44%;font-weight:400;opacity:0;animation:burst 1.8s cubic-bezier(.1,.8,.3,1) both}
+@keyframes floatUp{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.85}85%{opacity:.7}100%{transform:translate(var(--sx),-115vh) rotate(var(--r));opacity:0}}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(1);opacity:0}}
+@keyframes heroPop{0%{transform:scale(0) rotate(-35deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes wobble{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(6deg) translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.slide>.fx{display:none}.slide.go>.hero{animation:none}}
 .slide.go>*{opacity:1;transform:none}
 .slide.go>*:nth-child(2){transition-delay:.15s}.slide.go>*:nth-child(3){transition-delay:.35s}.slide.go>*:nth-child(4){transition-delay:.55s}
 .slide .k{font-size:14px;letter-spacing:2.2px;text-transform:uppercase;font-weight:700;opacity:.85;margin-bottom:14px}
@@ -938,7 +948,36 @@ function recapStats(from,to){
 const fd=k=>new Date(k+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
 const fdl=k=>new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const h12=h=>(h%12||12)+(h<12?' AM':' PM');
-const sl=(c,h)=>'<div class="slide s-'+c+'">'+h+'</div>';
+const FX=[
+  ['Your month in focus','🎯','✨ ⭐ 💫',''],['You focused for','⏱️','🔥 ✨ ⏳',''],['You showed up on','💪','📅 ✅ 💪',''],
+  ['Longest streak','🔥','🔥 🔥 ✨',''],['Daily goal reached','🏆','⭐ ✨ 🌟','🎉 ⭐ 🎊 ✨ 🌟'],['Your best day','🚀','✨ 🚀 ☄️',''],
+  ['Where your time went','📚','📚 ✏️ 💡',''],['You focus best','⏰','⏰ ✨ 🕒',''],["That's a wrap",'🎉','🎊 ✨ 🥳','🎉 🎊 ⭐ ✨ 🥳'],
+  ['Your year in focus','🎆','✨ 🎇 ⭐','🎆 ✨ 🎇 🎉 ⭐'],['This year you focused for','⏳','🔥 ⏳ ✨',''],['Month by month','📈','📈 ✨ 📊',''],
+  ['Your biggest day','🚀','✨ 🚀 ☄️',''],['Your favorite day','🗓️','📆 ✨ 💜',''],['On a typical focus day','🧘','✨ 🍃 💫',''],
+  ['See you in','🥳','🎊 ✨ 🥳','🎉 🎊 ⭐ ✨ 🥳 🎆']];
+function slFx(h){
+  const k=(h.match(/<div class="k">(.*?)<\/div>/)||[])[1]||'';
+  if(k==='You are'){
+    if(/night owl/.test(h))return['🦉','🌙 ⭐ 🦉',''];
+    if(/early bird/.test(h))return['🐦','☀️ 🌤️ 🐦',''];
+    if(/afternoon/.test(h))return['☀️','☀️ ✨ 🌻',''];
+    return['🌆','🌆 ✨ 🌙',''];
+  }
+  const f=FX.find(x=>k.indexOf(x[0])===0);
+  return f?[f[1],f[2],f[3]]:['✨','✨ ⭐',''];
+}
+const sl=(c,h)=>{const f=slFx(h);return '<div class="slide s-'+c+'" data-hero="'+f[0]+'" data-f="'+f[1]+'" data-b="'+f[2]+'">'+h+'</div>'};
+function addFx(el){
+  const R=(a,b)=>a+Math.random()*(b-a),sp=t=>(t||'').split(' ').filter(Boolean);
+  const fl=sp(el.dataset.f),bu=sp(el.dataset.b),hero=el.dataset.hero;
+  if(hero){const h=document.createElement('div');h.className='hero';h.textContent=hero;el.appendChild(h)}
+  const fx=document.createElement('div');fx.className='fx';
+  if(fl.length)for(let i=0;i<14;i++){const e=document.createElement('i');e.textContent=fl[i%fl.length];
+    e.style.cssText='left:'+R(2,94)+'%;font-size:'+R(18,36)+'px;animation-duration:'+R(5,9)+'s;animation-delay:'+R(0,5)+'s;--sx:'+R(-60,60)+'px;--r:'+R(-40,40)+'deg';fx.appendChild(e)}
+  if(bu.length)for(let i=0;i<28;i++){const a=R(0,Math.PI*2),d=R(110,240),e=document.createElement('b');e.textContent=bu[i%bu.length];
+    e.style.cssText='font-size:'+R(22,40)+'px;--dx:'+Math.cos(a)*d+'px;--dy:'+(Math.sin(a)*d-50)+'px;--r:'+R(-200,200)+'deg;animation-delay:'+R(.35,.8)+'s';fx.appendChild(e)}
+  el.appendChild(fx);
+}
 const cu=(n,k)=>'<span class="cu" data-to="'+n+'" data-k="'+(k||'int')+'">'+(k==='min'?fm(n):n)+'</span>';
 const kk=t=>'<div class="k">'+t+'</div>';
 const labRows=(R,n)=>{const top=R.labels.slice(0,n),mx=top.length?top[0][1]:1;
@@ -1030,6 +1069,7 @@ function showSlide(i){
   const box=$('#storySlide');box.innerHTML=ST.slides[i];
   const el=box.firstElementChild;
   [...$('#storyBars').children].forEach((b,j)=>b.firstChild.style.width=j<i?'100%':'0');
+  addFx(el);
   const d=$('#stDone');if(d)d.onclick=e=>{e.stopPropagation();closeStory()};
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(!ST||ST.i!==i)return;

@@ -73,7 +73,7 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 - Full history grouped by day, with manual add, edit and delete of sessions
 
 **Recaps**
-- A story-style recap, like a WhatsApp status: tap to go forward, tap the left side to go back, hold to pause, swipe down to close
+- A story-style recap, like a WhatsApp status, with a big bouncing emoji on every slide, floating emoji and confetti bursts when you hit a milestone. Tap to go forward, tap the left side to go back, hold to pause, swipe down to close
 - A monthly recap with total focus time and the change from last month, days you showed up, longest streak, goals reached, your best day, where your time went and your peak hour. Its icon in the top bar glows during the first week of each month
 - A year-end recap with much more: hours and days of focus, month by month chart, streaks, goals, biggest day, top labels, favorite weekday, whether you are an early bird or night owl, and a typical focus day. It glows from December 20 until January 10
 - Any past month or year can be replayed from the Recaps card on the Stats tab
