@@ -168,3 +168,5 @@ Contributions and suggestions are welcome. Open an issue or a pull request.
 ## License
 
 Released under the [MIT License](LICENSE).
+
+Fonts are bundled with the app and licensed under the SIL Open Font License 1.1: [Newsreader](https://github.com/productiontype/Newsreader) and [Instrument Sans](https://github.com/Instrument/instrument-sans). Their license texts are in `web/fonts/`.

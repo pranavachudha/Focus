@@ -1,7 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#4f8068"/>
-  <circle cx="256" cy="268" r="150" fill="none" stroke="#d4e8dd" stroke-opacity=".4" stroke-width="30"/>
-  <path d="M256 118a150 150 0 0 1 142 102" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round"/>
-  <path d="M256 268V190M256 268l52 34" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="226" y="62" width="60" height="26" rx="13" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#487a63"/><stop offset="1" stop-color="#244436"/></linearGradient>
+    <radialGradient id="h" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#ffffff" stop-opacity=".14"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#g)"/>
+  <rect width="108" height="108" fill="url(#h)"/>
+  <path d="M75.67,50.18A22,22 0 1,1 57.82,32.33" fill="none" stroke="#f5efe3" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="54" cy="54" r="4.6" fill="#f5efe3"/>
+  <path d="M69.56,30.44Q71.76,36.24 77.56,38.44Q71.76,40.64 69.56,46.44Q67.36,40.64 61.56,38.44Q67.36,36.24 69.56,30.44Z" fill="#f4c35c"/>
 </svg>
