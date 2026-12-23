@@ -277,10 +277,10 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
 .gl.done .r1 small{color:var(--gold);font-weight:600}
 .gl.none .gbar{display:none}
 .r3{display:flex;justify-content:space-between;align-items:center;margin-top:9px}
-.big{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
-.big b{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1}
-.big span{color:var(--mut);font-size:14px}
-.big .gstar{margin-left:auto}
+.gbig{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.gbig b{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1}
+.gbig span{color:var(--mut);font-size:14px}
+.gbig .gstar{margin-left:auto}
 .hback{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
 .hback h2{margin:0;font-family:var(--serif);font-weight:500;font-size:22px}
 .lnk{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;color:var(--ink);font-size:16px;padding:6px 0;cursor:pointer;text-align:left}
@@ -1328,7 +1328,7 @@ function renderGoals(){
   const g=S.settings.dailyGoal||0,d=goalDays(()=>true),today=d[6],done=g>0&&today>=g;
   $('#gDaily').style.setProperty('--tc','var(--acc)');
   $('#gDaily').innerHTML='<h3>Daily goal</h3>'+(g
-    ?'<div class="big"><b>'+fm(today)+'</b><span>of '+fm(g)+' today</span><span class="gstar'+(done?' on':'')+'">'+(done?RC_STAR+' Reached':Math.max(0,Math.round(g-today))+'m to go')+'</span></div><div class="gbar"><i style="width:'+Math.min(100,Math.round(today/g*100))+'%"></i></div><div class="r3 gl" style="border:0;padding-bottom:0">'+dotsHtml(d,g)+'<button class="pill" data-g="day">Edit</button></div>'
+    ?'<div class="gbig"><b>'+fm(today)+'</b><span>of '+fm(g)+' today</span><span class="gstar'+(done?' on':'')+'">'+(done?RC_STAR+' Reached':Math.max(0,Math.round(g-today))+'m to go')+'</span></div><div class="gbar"><i style="width:'+Math.min(100,Math.round(today/g*100))+'%"></i></div><div class="r3 gl" style="border:0;padding-bottom:0">'+dotsHtml(d,g)+'<button class="pill" data-g="day">Edit</button></div>'
     :'<p class="hint">Aim for a total across all labels.</p><button class="pill" data-g="day">Set daily goal</button>');
   $('#gDaily').classList.toggle('done',done);
   const by={};S.sessions.forEach(x=>{(by[x.label]=by[x.label]||[]).push(x)});
