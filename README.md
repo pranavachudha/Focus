@@ -15,21 +15,21 @@
 <p align="center">
   <img src="docs/screenshots/timer.png" width="22%" alt="Timer, light">
   <img src="docs/screenshots/stats.png" width="22%" alt="Statistics, light">
-  <img src="docs/screenshots/history.png" width="22%" alt="History, light">
+  <img src="docs/screenshots/goals.png" width="22%" alt="Goals, light">
   <img src="docs/screenshots/settings.png" width="22%" alt="Settings, light">
 </p>
 
 <p align="center">
   <img src="docs/screenshots/timer-dark.png" width="22%" alt="Timer, dark">
   <img src="docs/screenshots/stats-dark.png" width="22%" alt="Statistics, dark">
-  <img src="docs/screenshots/history-dark.png" width="22%" alt="History, dark">
+  <img src="docs/screenshots/goals-dark.png" width="22%" alt="Goals, dark">
   <img src="docs/screenshots/settings-dark.png" width="22%" alt="Settings, dark">
 </p>
 
 <p align="center">
   <img src="docs/screenshots/timer-dim.png" width="22%" alt="Timer, dim">
   <img src="docs/screenshots/stats-dim.png" width="22%" alt="Statistics, dim">
-  <img src="docs/screenshots/history-dim.png" width="22%" alt="History, dim">
+  <img src="docs/screenshots/goals-dim.png" width="22%" alt="Goals, dim">
   <img src="docs/screenshots/settings-dim.png" width="22%" alt="Settings, dim">
 </p>
 
@@ -94,7 +94,7 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 - Dark screensaver mode with a large clock, and keep-screen-on while a session runs
 - Light, dark or system theme
 - Six soft color palettes (Sage, Ocean, Lavender, Blush, Sand, Slate) plus a custom hue picker. The palette recolors the whole app (backgrounds, cards and text), and a switch keeps the neutral background if you prefer; the status bar follows the theme
-- Swipe left and right to move between the Timer, Stats, History and Settings tabs
+- Swipe left and right to move between the Timer, Stats, Goals and Settings tabs
 - Export and import your data and settings as a JSON backup. Sessions and labels merge without duplicates, and your timings, theme and palette are restored. Save it anywhere on your phone or to Drive
 - Version number in Settings, with a link to the latest release, so you can tell whether you are up to date
 - Works fully offline
@@ -167,6 +167,7 @@ Focus/
 
 - Home-screen widget and quick-settings tile
 - Per-label goals and weekly reports
+- A Goals tab to set a daily goal for any label and follow your progress, with a smooth in-app sheet instead of system dialogs
 - CSV export
 - Choose a system ringtone for the background notification
 
