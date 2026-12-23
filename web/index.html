@@ -171,11 +171,24 @@ input.hue{background:linear-gradient(90deg,hsl(0,45%,62%),hsl(60,45%,62%),hsl(12
 input.sat{background:linear-gradient(90deg,var(--ring),var(--acc))}
 input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
 
-.rcb{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--mut);padding:0}
-.rcb svg{width:19px;height:19px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
-.rcb.new{border-color:var(--gold);color:var(--gold);animation:glow 2.2s ease-in-out infinite}
-.rcb.new svg{fill:color-mix(in srgb,var(--gold) 35%,transparent)}
-@keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 40%,transparent)}50%{box-shadow:0 0 13px 3px color-mix(in srgb,var(--gold) 60%,transparent)}}
+.rcb{--g:var(--mut);height:34px;min-width:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--g);padding:0 12px 0 9px;position:relative;overflow:hidden}
+.rcb[hidden]{display:none}
+.rcb svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.rcb #rcTag{color:inherit;font-size:12px;font-weight:700;letter-spacing:.3px;line-height:1}
+.rcb.w{--g:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 16%,var(--card)),var(--card))}
+.rcb.m{--g:var(--gold);border-color:var(--gold);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 26%,var(--card)),color-mix(in srgb,var(--flame) 14%,var(--card)));box-shadow:0 0 9px -3px var(--gold)}
+.rcb.y{--g:#fff;border-color:transparent;color:#fff;text-shadow:0 1px 2px #0006;background:linear-gradient(120deg,#f5c542,#e2703a,#b4539a,#6a5bd6,#f5c542);background-size:300% 100%;box-shadow:0 0 14px -2px #e2a63a}
+.rcb.y::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#fffa 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
+.rcb.new svg{fill:color-mix(in srgb,currentColor 35%,transparent)}
+.rcb.new{animation:glow 2.2s ease-in-out infinite}
+.rcb.y.new{animation:legend 5s linear infinite,glowY 2.2s ease-in-out infinite}
+.rcb.y.new::after{animation:sheen 2.6s ease-in-out infinite}
+.rcb.y.new svg{animation:twk 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--g) 40%,transparent)}50%{box-shadow:0 0 13px 3px color-mix(in srgb,var(--g) 60%,transparent)}}
+@keyframes glowY{0%,100%{box-shadow:0 0 8px 0 #e2a63a99}50%{box-shadow:0 0 18px 5px #b4539acc}}
+@keyframes legend{to{background-position:300% 0}}
+@keyframes sheen{0%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
+@keyframes twk{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.22) rotate(14deg)}}
 #story{position:fixed;inset:0;z-index:60;background:#000;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #story .sv{position:absolute;inset:0;max-width:520px;margin:0 auto;overflow:hidden}
 #storyBars{position:absolute;top:12px;left:14px;right:14px;display:flex;gap:4px;z-index:3}
@@ -276,7 +289,7 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
 </style>
 </head>
 <body>
-<header><h1>Focus</h1><div class="hr"><button class="rcb" id="rcBtn" title="Recaps" aria-label="Recaps"><svg viewBox="0 0 24 24"><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></button><div class="stars fire" id="fire" title="Current streak"><svg viewBox="0 0 24 24"><path d="M13 2.5c.3 3.2 4.6 5 4.6 10.4a5.6 5.6 0 0 1-11.2 0c0-2.4 1.2-3.9 2.4-5.2.1 1.7.8 2.7 1.9 3.1C10 7.6 11 4.4 13 2.5z"/></svg><span id="fireN" style="font-size:14px;color:inherit">0</span></div><div class="stars" id="stars" title="Days you reached your daily goal"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg><span id="starN" style="font-size:14px;color:inherit">0</span></div></div></header>
+<header><h1>Focus</h1><div class="hr"><button class="rcb" id="rcBtn" title="Recap" aria-label="Recap" hidden><svg viewBox="0 0 24 24"><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg><span id="rcTag"></span></button><div class="stars fire" id="fire" title="Current streak"><svg viewBox="0 0 24 24"><path d="M13 2.5c.3 3.2 4.6 5 4.6 10.4a5.6 5.6 0 0 1-11.2 0c0-2.4 1.2-3.9 2.4-5.2.1 1.7.8 2.7 1.9 3.1C10 7.6 11 4.4 13 2.5z"/></svg><span id="fireN" style="font-size:14px;color:inherit">0</span></div><div class="stars" id="stars" title="Days you reached your daily goal"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></svg><span id="starN" style="font-size:14px;color:inherit">0</span></div></div></header>
 <main>
 <section id="v-timer" class="on">
   <div class="chipsw"><div class="chips" id="chips"></div></div>
@@ -306,8 +319,7 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
   <div class="stats" id="cards"></div>
   <div class="card"><h3>Streak</h3><div class="hm" id="heat"></div><div class="hmcap" id="heatCap"></div></div>
   <div class="card"><h3>Last 7 days</h3><div id="chart"></div></div>
-  <div class="card"><h3>By label</h3><div id="byLabel"></div></div>
-  <div class="card"><h3>Recaps</h3><p class="hint" id="rcHint"></p><div class="act" id="recaps"></div></div>
+  <div class="card" id="byLabelCard"><h3>By label</h3><div id="byLabel"></div></div>
 </section>
 
 <section id="v-goals">
@@ -368,8 +380,8 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
 </main>
 <nav id="nav">
   <button data-v="timer" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Timer</button>
-  <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Stats</button>
   <button data-v="goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Goals</button>
+  <button data-v="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Stats</button>
   <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>Settings</button>
 </nav>
 
@@ -736,8 +748,8 @@ function renderStats(){
     const h=Math.max(x.m?4:2,Math.round(x.m/max*BH));
     return '<div class="bcol" title="'+fm(x.m)+'"><span class="bval">'+(x.m?short(x.m):'')+'</span><div class="bbar'+(i===6?' now':'')+(x.m?'':' zero')+'" style="height:'+h+'px"></div><span class="bday">'+['S','M','T','W','T','F','S'][new Date(x.d).getDay()]+'</span></div>';
   }).join('')+'</div>';
-  renderRecapList();
   // by label
+  $('#byLabelCard').style.display=range==='today'?'none':'';
   const by={};list.forEach(s=>{by[s.label]=(by[s.label]||0)+s.minutes});
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
   $('#byLabel').innerHTML=rows.length?rows.map(([id,m])=>{const l=lab(id);return '<div class="bar"><span class="n">'+esc(l.name)+'</span><span class="t"><i style="width:'+Math.round(m/total*100)+'%;background:'+esc(l.color)+'"></i></span><span class="v">'+fm(m)+'</span></div>'}).join(''):'<div class="empty">No sessions in this range yet.</div>';
@@ -1204,37 +1216,36 @@ function yearSlides(id){
   out.push(sl('acc',kk('See you in '+(y+1))+'<div class="big">'+fm(R.total)+'</div><div class="sub">'+R.sessions+' sessions · '+R.days.length+' days · '+R.streak+'-day best streak</div><button class="xbtn" id="stDone">Done</button>'));
   return out;
 }
-/* which recaps should glow right now */
-function recapDue(){
-  const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),ids=[];
-  if(m===11&&d>=20)ids.push('y'+y);
-  if(m===0&&d<=10)ids.push('y'+(y-1));
-  if(d<=7)ids.push(m?mid(y,m-1):mid(y-1,11));
-  if(n.getDay()>=1&&n.getDay()<=3){const pw=mondayOf(Date.now());pw.setDate(pw.getDate()-7);ids.push(weekId(pw))}
-  return ids.filter(id=>!S.recap.seen.includes(id)&&recapHas(id));
+/* Recaps are only reachable from the header button, and only during their window:
+   week = Sunday and Monday, month = first 3 days of a month, year = first 7 days of January.
+   When windows overlap, the shortest period comes first (week, then month, then year). */
+let rcCycle=0;
+function recapWindow(){
+  const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),dow=n.getDay(),out=[];
+  if(dow===0)out.push(['w',weekId(mondayOf(Date.now()))]);
+  else if(dow===1){const pw=mondayOf(Date.now());pw.setDate(pw.getDate()-7);out.push(['w',weekId(pw)])}
+  if(d<=3)out.push(['m',m?mid(y,m-1):mid(y-1,11)]);
+  if(m===0&&d<=7)out.push(['y','y'+(y-1)]);
+  return out.filter(x=>recapHas(x[1]));
 }
-function paintRecapBtn(){const b=$('#rcBtn');if(b)b.classList.toggle('new',recapDue().length>0)}
+function recapPick(){
+  const w=recapWindow();if(!w.length)return null;
+  const un=w.find(x=>!S.recap.seen.includes(x[1]));
+  return un?{id:un[1],k:un[0],fresh:true}:{id:w[rcCycle%w.length][1],k:w[rcCycle%w.length][0],fresh:false,many:w.length>1};
+}
+const RC_TAG={w:'Week',m:'Month',y:'Year'};
+function paintRecapBtn(){
+  const b=$('#rcBtn');if(!b)return;
+  const r=recapPick();b.hidden=!r;if(!r)return;
+  b.className='rcb '+r.k+(r.fresh?' new':'');
+  $('#rcTag').textContent=RC_TAG[r.k];
+  b.title=RC_TAG[r.k]+' recap';
+}
 function markSeen(id){if(!S.recap.seen.includes(id)){S.recap.seen.push(id);save();paintRecapBtn()}}
-function renderRecapList(){
-  const n=new Date(),items=[];
-  for(let i=0;i<12;i++){const d=new Date(n.getFullYear(),n.getMonth()-i,1),id=mid(d.getFullYear(),d.getMonth());
-    if(recapHas(id))items.push([id,i===0?'This month':MONTHS[d.getMonth()].slice(0,3)+' '+d.getFullYear()])}
-  const ys=[...new Set(S.sessions.map(x=>new Date(x.start).getFullYear()))].sort((a,b)=>b-a).map(y=>['y'+y,y+' year']);
-  const wk=[],cw=mondayOf(Date.now()),pw=new Date(cw);pw.setDate(pw.getDate()-7);
-  [[weekId(cw),'This week'],[weekId(pw),'Last week']].forEach(([id,t])=>{if(recapHas(id))wk.push([id,t])});
-  const all=wk.concat(ys,items.slice(0,6));
-  $('#rcHint').textContent=all.length?'Tap to play your story. A new one glows in the header at the start of each month.':'Focus for a while and your recaps will show up here.';
-  $('#recaps').innerHTML=all.map(([id,t])=>'<button class="pill" data-rc="'+id+'">'+t+'</button>').join('');
-}
-$('#recaps').onclick=e=>{const b=e.target.closest('[data-rc]');if(b)openStory(b.dataset.rc)};
 $('#rcBtn').onclick=()=>{
-  const due=recapDue();
-  if(due.length)return openStory(due[0]);
-  const n=new Date();
-  for(let i=1;i<=12;i++){const d=new Date(n.getFullYear(),n.getMonth()-i,1),id=mid(d.getFullYear(),d.getMonth());if(recapHas(id))return openStory(id)}
-  const cur=mid(n.getFullYear(),n.getMonth());
-  if(recapHas(cur))return openStory(cur);
-  toast('Focus a little first and your recap will appear here');
+  const r=recapPick();if(!r){paintRecapBtn();return}
+  if(!r.fresh)rcCycle++;
+  openStory(r.id);
 };
 /* story player: tap right = next, tap left = back, hold = pause, swipe down or X = close */
 let ST=null;const SDUR=5600;
@@ -1341,7 +1352,7 @@ $('#v-goals').onclick=async e=>{
 };
 
 /* ---------- navigation ---------- */
-const TABS=['timer','stats','goals','set','hist'];   /* hist lives under Settings */
+const TABS=['timer','goals','stats','set','hist'];   /* hist lives under Settings */
 function curTab(){return TABS.find(v=>$('#v-'+v).classList.contains('on'))}
 function goTab(v,dir){
   $$('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===(v==='hist'?'set':v)));

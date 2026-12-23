@@ -75,10 +75,10 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 
 **Recaps**
 - A story-style recap, like a WhatsApp status, with a big bouncing emoji on every slide, floating emoji and confetti bursts when you hit a milestone. Tap to go forward, tap the left side to go back, hold to pause, swipe down to close
-- A monthly recap with total focus time and the change from last month, days you showed up, longest streak, goals reached, your best day, where your time went and your peak hour. Its icon in the top bar glows during the first week of each month
-- A year-end recap with much more: hours and days of focus, month by month chart, streaks, goals, biggest day, top labels, favorite weekday, whether you are an early bird or night owl, and a typical focus day. It glows from December 20 until January 10
-- A weekly report, "Your week in focus": total time and change from the week before, days you showed up, goals reached, which label goals you met, best day, top labels and peak hour. The icon glows from Monday to Wednesday
-- Any past week, month or year can be replayed from the Recaps card on the Stats tab
+- A monthly recap with total focus time and the change from last month, days you showed up, longest streak, goals reached, your best day, where your time went and your peak hour. A "Month" button appears in the top bar for the first 3 days of each month
+- A year-end recap with much more: hours and days of focus, month by month chart, streaks, goals, biggest day, top labels, favorite weekday, whether you are an early bird or night owl, and a typical focus day. A "Year" button, with a shimmering legendary look, appears in the top bar during the first week of January
+- A weekly report, "Your week in focus": total time and change from the week before, days you showed up, goals reached, which label goals you met, best day, top labels and peak hour. A "Week" button appears in the top bar on Sundays and Mondays
+- Recaps only appear in their window. If two overlap, the shorter period comes first (week, then month, then year), and the button gets fancier the bigger the period
 
 **Home screen and quick settings**
 - A 4x2 home-screen widget with the countdown, your current label, today's progress and a start/pause button
@@ -94,7 +94,7 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 - Dark screensaver mode with a large clock, and keep-screen-on while a session runs
 - Light, dark or system theme
 - Six soft color palettes (Sage, Ocean, Lavender, Blush, Sand, Slate) plus a custom hue picker. The palette recolors the whole app (backgrounds, cards and text), and a switch keeps the neutral background if you prefer; the status bar follows the theme
-- Swipe left and right to move between the Timer, Stats, Goals and Settings tabs
+- Swipe left and right to move between the Timer, Goals, Stats and Settings tabs
 - Export and import your data and settings as a JSON backup. Sessions and labels merge without duplicates, and your timings, theme and palette are restored. Save it anywhere on your phone or to Drive
 - Version number in Settings, with a link to the latest release, so you can tell whether you are up to date
 - Works fully offline
