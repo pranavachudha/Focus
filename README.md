@@ -78,6 +78,8 @@ The Pomodoro technique is simple: work in short, focused sprints and rest betwee
 - A monthly recap with total focus time and the change from last month, days you showed up, longest streak, goals reached, your best day, where your time went and your peak hour. A "Month" button appears in the top bar for the first 3 days of each month
 - A year-end recap with much more: hours and days of focus, month by month chart, streaks, goals, biggest day, top labels, favorite weekday, whether you are an early bird or night owl, and a typical focus day. A "Year" button, with a shimmering legendary look, appears in the top bar during the first week of January
 - A weekly report, "Your week in focus": total time and change from the week before, days you showed up, goals reached, which label goals you met, best day, top labels and peak hour. A "Week" button appears in the top bar on Sundays and Mondays
+- Recap messages match your effort: gentle and encouraging for a light period, "keep up the good work" for a steady one, and bigger praise for exceptional focus
+- A year-end easter egg: if you focused most of the year with long streaks and goal stars, you get two extra slides, including a Top 1% page. (We do not collect data, so it is just for fun.)
 - Recaps only appear in their window. If two overlap, the shorter period comes first (week, then month, then year), and the button gets fancier the bigger the period
 
 **Home screen and quick settings**
