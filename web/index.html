@@ -177,16 +177,16 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
 .rcb #rcTag{color:inherit;font-size:12px;font-weight:700;letter-spacing:.3px;line-height:1}
 .rcb.w{--g:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 16%,var(--card)),var(--card))}
 .rcb.m{--g:var(--gold);border-color:var(--gold);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 26%,var(--card)),color-mix(in srgb,var(--flame) 14%,var(--card)));box-shadow:0 0 9px -3px var(--gold)}
-.rcb.y{--g:#fff;border-color:transparent;color:#fff;text-shadow:0 1px 2px #0006;background:linear-gradient(120deg,#f5c542,#e2703a,#b4539a,#6a5bd6,#f5c542);background-size:300% 100%;box-shadow:0 0 14px -2px #e2a63a}
+.rcb.y{--g:#fff;border-color:transparent;color:#fff;text-shadow:0 1px 2px #0006;background:linear-gradient(110deg,#f5c542,#e2703a,#b4539a,#6a5bd6);background-size:220% 100%;background-position:0 0;box-shadow:0 0 14px -2px #e2a63a}
 .rcb.y::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#fffa 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
 .rcb.new svg{fill:color-mix(in srgb,currentColor 35%,transparent)}
 .rcb.new{animation:glow 2.2s ease-in-out infinite}
-.rcb.y.new{animation:legend 5s linear infinite,glowY 2.2s ease-in-out infinite}
+.rcb.y.new{animation:legend 6s ease-in-out infinite,glowY 2.2s ease-in-out infinite}
 .rcb.y.new::after{animation:sheen 2.6s ease-in-out infinite}
 .rcb.y.new svg{animation:twk 1.6s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--g) 40%,transparent)}50%{box-shadow:0 0 13px 3px color-mix(in srgb,var(--g) 60%,transparent)}}
 @keyframes glowY{0%,100%{box-shadow:0 0 8px 0 #e2a63a99}50%{box-shadow:0 0 18px 5px #b4539acc}}
-@keyframes legend{to{background-position:300% 0}}
+@keyframes legend{0%,100%{background-position:0 0}50%{background-position:100% 0}}
 @keyframes sheen{0%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
 @keyframes twk{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.22) rotate(14deg)}}
 #story{position:fixed;inset:0;z-index:60;background:#000;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -222,6 +222,13 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
 .s-gold{background:linear-gradient(165deg,color-mix(in srgb,var(--gold) 38%,#000),color-mix(in srgb,var(--gold) 70%,#2a1a00))}
 .s-flame{background:linear-gradient(165deg,color-mix(in srgb,var(--flame) 45%,#000),color-mix(in srgb,var(--flame) 82%,#300))}
 .s-blue{background:linear-gradient(165deg,#223a5e,#5877a6)}
+.s-legend{background:radial-gradient(120% 80% at 50% 0%,#5b34a3 0%,#1a1033 62%,#0b0618 100%)}
+.s-legend .big{background:linear-gradient(90deg,#ffe08a,#f5b942,#ffe9b0,#f5b942);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s-legend .trio{display:flex;gap:10px;margin-top:22px}
+.s-legend .trio div{flex:1;border:1px solid #ffffff2a;border-radius:16px;padding:12px 6px;text-align:center;background:#ffffff0d}
+.s-legend .trio b{display:block;font-family:var(--serif);font-size:30px;color:#ffe08a;font-weight:600}
+.s-legend .trio span{font-size:12px;opacity:.8}
+.tone{margin-top:14px!important}
 .s-plum{background:linear-gradient(165deg,#3b2c5c,#7a68a8)}
 .s-dark{background:linear-gradient(165deg,#0c1512,color-mix(in srgb,var(--acc) 48%,#0c1512))}
 .lb{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin-top:20px;font-size:18px}
@@ -1130,7 +1137,8 @@ const FX=[
   ['Where your time went','📚','📚 ✏️ 💡',''],['You focus best','⏰','⏰ ✨ 🕒',''],["That's a wrap",'🎉','🎊 ✨ 🥳','🎉 🎊 ⭐ ✨ 🥳'],
   ['Your year in focus','🎆','✨ 🎇 ⭐','🎆 ✨ 🎇 🎉 ⭐'],['This year you focused for','⏳','🔥 ⏳ ✨',''],['Month by month','📈','📈 ✨ 📊',''],
   ['Your biggest day','🚀','✨ 🚀 ☄️',''],['Your favorite day','🗓️','📆 ✨ 💜',''],['On a typical focus day','🧘','✨ 🍃 💫',''],
-  ['See you in','🥳','🎊 ✨ 🥳','🎉 🎊 ⭐ ✨ 🥳 🎆']];
+  ['See you in','🥳','🎊 ✨ 🥳','🎉 🎊 ⭐ ✨ 🥳 🎆'],
+  ['Something rare','💎','💎 ✨ ⭐','🎉 💎 ✨'],['Top 1%','👑','👑 ✨ ⭐ 💎','🎆 🎉 ⭐ ✨ 👑 🎇 💎']];
 function slFx(h){
   const k=(h.match(/<div class="k">(.*?)<\/div>/)||[])[1]||'';
   if(k==='You are'){
@@ -1159,6 +1167,13 @@ const kk=t=>'<div class="k">'+t+'</div>';
 const labRows=(R,n)=>{const top=R.labels.slice(0,n),mx=top.length?top[0][1]:1;
   return '<div class="lb">'+top.map(([id,m])=>'<em>'+esc(lab(id).name)+'</em><span>'+fm(m)+' · '+Math.round(m/R.total*100)+'%</span><div class="tr"><i data-w="'+Math.round(m/mx*100)+'"></i></div>').join('')+'</div>'};
 function persona(h){return h>=5&&h<12?['an early bird','Mornings are your power hours.']:h>=12&&h<17?['an afternoon achiever','You hit your stride after lunch.']:h>=17&&h<22?['an evening focuser','You save your best focus for the evening.']:['a night owl','The quiet hours are yours.']}
+/* How much focus was it? Pick a tone for the message: 0 gentle, 1 steady, 2 proud, 3 exceptional. */
+function tier(min,k){const T={w:[180,840,1500],m:[600,2400,4200],y:[3600,18000,36000]}[k];return min<T[0]?0:min<T[1]?1:min<T[2]?2:3}
+const RC_TONES=[['Small steps count','Every minute counts. Showing up is the hardest part, and you did it. Aim for just one more session next time.'],
+  ['Keep it going','Steady, solid work. Keep up the good work!'],
+  ["You're on fire",'That is serious focus. Be proud of this one.'],
+  ['Absolutely legendary','Exceptional focus. Take a bow, this is elite level. 👏']];
+const toneLine=t=>'<div class="sub tone">'+RC_TONES[t][1]+'</div>';
 function monthSlides(id){
   const r=recapRange(id),R=recapStats(r.from,r.to),out=[];
   const dim=new Date(r.y,r.m+1,0).getDate(),now=new Date();
@@ -1166,14 +1181,14 @@ function monthSlides(id){
   const pm=r.m?[r.y,r.m-1]:[r.y-1,11],P=recapStats(new Date(pm[0],pm[1],1).getTime(),r.from);
   out.push(sl('acc',kk('Your month in focus')+'<div class="big">'+MONTHS[r.m]+'</div><div class="sub">'+r.y+'</div>'));
   let cmp='';if(P.total>0){const pc=Math.round((R.total-P.total)/P.total*100);cmp=pc===0?'<br>About the same as '+MONTHS[pm[1]]+'.':'<br><b>'+(pc>0?'↑ '+pc+'% more':'↓ '+Math.abs(pc)+'% less')+'</b> than '+MONTHS[pm[1]]+'.'}
-  out.push(sl('flame',kk('You focused for')+'<div class="big">'+cu(R.total,'min')+'</div><div class="sub">across <b>'+R.sessions+' session'+(R.sessions===1?'':'s')+'</b>'+cmp+'</div>'));
+  out.push(sl('flame',kk('You focused for')+'<div class="big">'+cu(R.total,'min')+'</div><div class="sub">across <b>'+R.sessions+' session'+(R.sessions===1?'':'s')+'</b>'+cmp+'</div>'+toneLine(tier(R.total,'m'))));
   out.push(sl('blue',kk('You showed up on')+'<div class="big">'+cu(R.days.length)+' <small>day'+(R.days.length===1?'':'s')+'</small></div><div class="sub">out of '+span+' day'+(span===1?'':'s')+' this month.</div>'));
   if(R.streak>=2)out.push(sl('flame',kk('Longest streak')+'<div class="big">'+RC_FLAME+' '+cu(R.streak)+' <small>days</small></div><div class="sub">'+fd(R.sFrom)+' to '+fd(R.sTo)+'. Nothing could stop you.</div>'));
   if(R.goal&&R.goalDays)out.push(sl('gold',kk('Daily goal reached')+'<div class="big">'+RC_STAR+' '+cu(R.goalDays)+' <small>day'+(R.goalDays===1?'':'s')+'</small></div><div class="sub">You aimed for <b>'+fm(R.goal)+'</b> a day and got there.</div>'));
   if(R.bestDay)out.push(sl('plum',kk('Your best day')+'<div class="big">'+fm(R.bestMin)+'</div><div class="sub">'+fdl(R.bestDay)+'.<br>Longest single session: <b>'+fm(R.longest)+'</b>.</div>'));
   if(R.labels.length)out.push(sl('dark',kk('Where your time went')+labRows(R,3)));
   if(R.total)out.push(sl('blue',kk('You focus best')+'<div class="big">'+h12(R.peakHour)+'</div><div class="sub">and most often on <b>'+WDAYS[R.peakWd]+'s</b>.</div>'));
-  out.push(sl('acc',kk("That's a wrap")+'<div class="big">Keep it going</div><div class="sub"><b>'+fm(R.total)+'</b> · '+R.sessions+' sessions · '+R.days.length+' days</div><button class="xbtn" id="stDone">Done</button>'));
+  out.push(sl('acc',kk("That's a wrap")+'<div class="big" style="font-size:clamp(34px,11vw,58px)">'+RC_TONES[tier(R.total,'m')][0]+'</div><div class="sub"><b>'+fm(R.total)+'</b> · '+R.sessions+' sessions · '+R.days.length+' days</div><button class="xbtn" id="stDone">Done</button>'));
   return out;
 }
 function weekSlides(id){
@@ -1182,7 +1197,7 @@ function weekSlides(id){
   const span=Math.max(1,Math.min(7,Math.ceil((Date.now()-r.from)/DAY)));
   out.push(sl('acc',kk('Your week in focus')+'<div class="big" style="font-size:clamp(32px,10.5vw,52px)">'+r.label+'</div><div class="sub">Here is how it went.</div>'));
   let cmp='';if(P.total>0){const pc=Math.round((R.total-P.total)/P.total*100);cmp=pc===0?'<br>About the same as the week before.':'<br><b>'+(pc>0?'↑ '+pc+'% more':'↓ '+Math.abs(pc)+'% less')+'</b> than the week before.'}
-  out.push(sl('flame',kk('You focused for')+'<div class="big">'+cu(R.total,'min')+'</div><div class="sub">across <b>'+R.sessions+' session'+(R.sessions===1?'':'s')+'</b>'+cmp+'</div>'));
+  out.push(sl('flame',kk('You focused for')+'<div class="big">'+cu(R.total,'min')+'</div><div class="sub">across <b>'+R.sessions+' session'+(R.sessions===1?'':'s')+'</b>'+cmp+'</div>'+toneLine(tier(R.total,'w'))));
   out.push(sl('blue',kk('You showed up on')+'<div class="big">'+cu(R.days.length)+' <small>day'+(R.days.length===1?'':'s')+'</small></div><div class="sub">out of '+span+' day'+(span===1?'':'s')+' this week.</div>'));
   if(R.goal&&R.goalDays)out.push(sl('gold',kk('Daily goal reached')+'<div class="big">'+RC_STAR+' '+cu(R.goalDays)+' <small>day'+(R.goalDays===1?'':'s')+'</small></div><div class="sub">You aimed for <b>'+fm(R.goal)+'</b> a day.</div>'));
   const ld={};S.sessions.forEach(x=>{if(x.start<r.from||x.start>=r.to)return;const k=x.label+'|'+dkey(x.start);ld[k]=(ld[k]||0)+x.minutes});
@@ -1191,14 +1206,14 @@ function weekSlides(id){
   if(R.bestDay)out.push(sl('dark',kk('Your best day')+'<div class="big">'+fm(R.bestMin)+'</div><div class="sub">'+fdl(R.bestDay)+'.<br>Longest single session: <b>'+fm(R.longest)+'</b>.</div>'));
   if(R.labels.length)out.push(sl('blue',kk('Where your time went')+labRows(R,3)));
   if(R.total)out.push(sl('plum',kk('You focus best')+'<div class="big">'+h12(R.peakHour)+'</div><div class="sub">and most often on <b>'+WDAYS[R.peakWd]+'s</b>.</div>'));
-  out.push(sl('acc',kk("That's a wrap")+'<div class="big">Next week?</div><div class="sub"><b>'+fm(R.total)+'</b> · '+R.sessions+' sessions · '+R.days.length+' days</div><button class="xbtn" id="stDone">Done</button>'));
+  out.push(sl('acc',kk("That's a wrap")+'<div class="big" style="font-size:clamp(34px,11vw,58px)">'+RC_TONES[tier(R.total,'w')][0]+'</div><div class="sub"><b>'+fm(R.total)+'</b> · '+R.sessions+' sessions · '+R.days.length+' days</div><button class="xbtn" id="stDone">Done</button>'));
   return out;
 }
 function yearSlides(id){
   const r=recapRange(id),R=recapStats(r.from,r.to),out=[],y=r.y,now=new Date();
   const elapsed=now.getFullYear()===y?Math.floor((now-new Date(y,0,1))/DAY)+1:(new Date(y+1,0,1)-new Date(y,0,1))/DAY;
   out.push(sl('acc',kk('Your year in focus')+'<div class="big">'+y+'</div><div class="sub">Let\'s look back.</div>'));
-  out.push(sl('flame',kk('This year you focused for')+'<div class="big">'+cu(Math.round(R.total/60))+' <small>hours</small></div><div class="sub">That is about <b>'+(R.total/60/24).toFixed(1)+' days</b> non-stop, over <b>'+R.sessions+'</b> sessions.</div>'));
+  out.push(sl('flame',kk('This year you focused for')+'<div class="big">'+cu(Math.round(R.total/60))+' <small>hours</small></div><div class="sub">That is about <b>'+(R.total/60/24).toFixed(1)+' days</b> non-stop, over <b>'+R.sessions+'</b> sessions.</div>'+toneLine(tier(R.total,'y'))));
   const mx=Math.max(1,...R.mon),bi=R.mon.indexOf(Math.max(...R.mon));
   out.push(sl('blue',kk('Month by month')+'<div class="mc">'+R.mon.map((m,i)=>'<div class="'+(i===bi?'hi':'')+'"><i data-h="'+Math.round(m/mx*86)+'"></i><span>'+MONTHS[i][0]+'</span></div>').join('')+'</div><div class="sub">Your best month was <b>'+MONTHS[bi]+'</b> with <b>'+fm(R.mon[bi])+'</b>.</div>'));
   out.push(sl('plum',kk('You showed up on')+'<div class="big">'+cu(R.days.length)+' <small>days</small></div><div class="sub">That is <b>'+Math.round(R.days.length/elapsed*100)+'%</b> of the year'+(now.getFullYear()===y?' so far':'')+'.</div>'));
@@ -1213,6 +1228,11 @@ function yearSlides(id){
   out.push(sl('flame',kk('You are')+'<div class="big" style="font-size:clamp(36px,11vw,58px)">'+ps[0]+'</div><div class="sub">'+ps[1]+' Your peak hour is <b>'+h12(R.peakHour)+'</b>.</div>'));
   const dn=Math.max(1,R.days.length);
   out.push(sl('dark',kk('On a typical focus day')+'<div class="big">'+fm(R.total/dn)+'</div><div class="sub">across about <b>'+(R.sessions/dn).toFixed(1)+' sessions</b>.</div>'));
+  const goalOk=!R.goal||R.goalDays>=elapsed*.5;
+  if(R.total/60>=600&&R.days.length>=elapsed*.8&&R.streak>=60&&goalOk){   /* easter egg for the truly relentless */
+    out.push(sl('legend',kk('Something rare')+'<div class="big" style="font-size:clamp(36px,11vw,60px)">One more thing</div><div class="sub">Most people quit by February.<br>You showed up on <b>'+R.days.length+' days</b>.</div>'));
+    out.push(sl('legend',kk('Top 1%')+'<div class="big">Top 1%</div><div class="sub">We do not collect any data, so we cannot prove it. But if we did, you would be in the top 1%.</div><div class="trio"><div><b>'+Math.round(R.total/60)+'</b><span>hours</span></div><div><b>'+R.streak+'</b><span>day streak</span></div><div><b>'+(R.goal?R.goalDays:R.days.length)+'</b><span>'+(R.goal?'goal days':'days')+'</span></div></div>'));
+  }
   out.push(sl('acc',kk('See you in '+(y+1))+'<div class="big">'+fm(R.total)+'</div><div class="sub">'+R.sessions+' sessions · '+R.days.length+' days · '+R.streak+'-day best streak</div><button class="xbtn" id="stDone">Done</button>'));
   return out;
 }
