@@ -177,7 +177,7 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
 .rcb #rcTag{color:inherit;font-size:12px;font-weight:700;letter-spacing:.3px;line-height:1}
 .rcb.w{--g:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 16%,var(--card)),var(--card))}
 .rcb.m{--g:var(--gold);border-color:var(--gold);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 26%,var(--card)),color-mix(in srgb,var(--flame) 14%,var(--card)));box-shadow:0 0 9px -3px var(--gold)}
-.rcb.y{--g:#fff;border-color:transparent;color:#fff;text-shadow:0 1px 2px #0006;background:linear-gradient(110deg,#f5c542,#e2703a,#b4539a,#6a5bd6);background-size:220% 100%;background-position:0 0;box-shadow:0 0 14px -2px #e2a63a}
+.rcb.y{--g:#fff;border:0;background-origin:border-box;background-repeat:no-repeat;color:#fff;text-shadow:0 1px 2px #0006;background:linear-gradient(110deg,#f2b632 0%,#e2703a 35%,#b4539a 68%,#6a5bd6 100%);box-shadow:0 0 14px -2px #e2a63a}
 .rcb.y::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#fffa 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
 .rcb.new svg{fill:color-mix(in srgb,currentColor 35%,transparent)}
 .rcb.new{animation:glow 2.2s ease-in-out infinite}
@@ -186,7 +186,7 @@ input.hue::-webkit-slider-thumb,input.sat::-webkit-slider-thumb{appearance:none;
 .rcb.y.new svg{animation:twk 1.6s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--g) 40%,transparent)}50%{box-shadow:0 0 13px 3px color-mix(in srgb,var(--g) 60%,transparent)}}
 @keyframes glowY{0%,100%{box-shadow:0 0 8px 0 #e2a63a99}50%{box-shadow:0 0 18px 5px #b4539acc}}
-@keyframes legend{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+@keyframes legend{0%,100%{filter:hue-rotate(0)}50%{filter:hue-rotate(-28deg) saturate(1.15)}}
 @keyframes sheen{0%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
 @keyframes twk{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.22) rotate(14deg)}}
 #story{position:fixed;inset:0;z-index:60;background:#000;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1264,8 +1264,9 @@ function paintRecapBtn(){
 function markSeen(id){if(!S.recap.seen.includes(id)){S.recap.seen.push(id);save();paintRecapBtn()}}
 $('#rcBtn').onclick=()=>{
   const r=recapPick();if(!r){paintRecapBtn();return}
-  if(!r.fresh)rcCycle++;
   openStory(r.id);
+  if(!r.fresh)rcCycle++;      /* all seen: each tap moves on to the next recap */
+  paintRecapBtn();
 };
 /* story player: tap right = next, tap left = back, hold = pause, swipe down or X = close */
 let ST=null;const SDUR=5600;
@@ -1279,7 +1280,7 @@ function openStory(id){
   $('#story').style.display='block';
   showSlide(0);ST.raf=requestAnimationFrame(stTick);
 }
-function closeStory(){if(!ST)return;cancelAnimationFrame(ST.raf);ST=null;$('#story').style.display='none';$('#storySlide').innerHTML=''}
+function closeStory(){if(!ST)return;cancelAnimationFrame(ST.raf);ST=null;$('#story').style.display='none';$('#storySlide').innerHTML='';paintRecapBtn()}
 function showSlide(i){
   ST.i=i;ST.t=0;
   const box=$('#storySlide');box.innerHTML=ST.slides[i];
